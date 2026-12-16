@@ -442,11 +442,53 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 .ph em{position:absolute;right:6px;top:6px;background:rgba(17,19,22,.8);color:var(--ink);font-style:normal;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
 .phv-cat{position:absolute;left:10px;top:54px;background:rgba(17,19,22,.84);color:var(--ink);font-weight:800;font-size:14px;padding:5px 12px;border-radius:999px;border:1px solid var(--ac)}
 .phcat{flex-wrap:wrap}.chip.add{display:inline-flex;align-items:center;gap:4px;color:var(--ac)}.chip.add .i{width:14px;height:14px}
+
+/* streak card */
+.stk{margin-top:12px;border-radius:18px;padding:16px;border:1px solid var(--line);background:var(--s1);position:relative;overflow:hidden}
+.stk.warm{background:linear-gradient(135deg,#3a2414,#1a1d21 70%);border-color:#5a3a1c}
+.stk.hot{background:linear-gradient(135deg,#5a1f12,#3a1a2e 55%,#1a1d21);border-color:#8a3a1c;box-shadow:0 0 24px rgba(243,120,56,.18)}
+.stk-top{display:flex;align-items:center;gap:12px}
+.stk-f{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 50% 60%,#ffcf5a,#f37838 55%,#c0392b);color:#fff;flex:none;box-shadow:0 0 18px rgba(243,120,56,.55)}
+.stk.cold .stk-f{background:var(--s3);box-shadow:none;color:var(--ink3)}
+.stk-f .i{width:26px;height:26px;animation:flick 1.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.12) rotate(3deg)}}
+.stk-t{font-size:20px;font-weight:800;line-height:1.1}.stk.hot .stk-t{background:linear-gradient(90deg,#ffd36b,#ff7a45);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stk-s{color:var(--ink2);font-size:13px;font-weight:600;margin-top:2px}
+.stk-best{text-align:center;background:rgba(0,0,0,.25);border-radius:12px;padding:6px 10px}.stk-best small{display:block;font-size:11px;color:var(--ink2);font-weight:700;text-transform:uppercase}.stk-best b{font-size:20px}
+.stk-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 12px}.stk-row div{background:rgba(0,0,0,.22);border-radius:12px;padding:10px 12px}
+.stk-row b{display:block;font-size:30px;line-height:1}.stk-row span{font-size:13px;color:var(--ink2);font-weight:600}
+.stk-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.stk-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f39c38,#ff5a3c);position:relative;overflow:hidden}
+.stk-bar.gold i{background:linear-gradient(90deg,#f2c94c,#ffb020)}
+.stk-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:shine 2.8s ease-in-out infinite}
+@keyframes shine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(120%)}}
+.stk-g{font-size:13px;color:var(--ink2);font-weight:600;margin-top:6px}
+.stk-n{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:700;color:#ffcf5a}.stk-n .i{width:15px;height:15px}
+/* achievements */
+.achc{display:block;width:100%;text-align:left;margin-top:12px;border-radius:18px;padding:16px;border:1px solid #5a4a1c;background:linear-gradient(135deg,#3a3014,#1a1d21 70%)}
+.achc-h{display:flex;align-items:center;gap:12px}.achc-h b{display:block;font-size:18px}.achc-h small{color:var(--ink2);font-weight:600}
+.achc-i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ffe27a,#d4900c);color:#3a2a00;flex:none;box-shadow:0 0 16px rgba(242,201,76,.45)}.achc-i .i{width:24px;height:24px}
+.achc-i.big{width:64px;height:64px}.achc-i.big .i{width:34px;height:34px}
+.achc-go{color:#f2c94c;font-weight:800;font-size:14px}
+.achc-r{display:flex;gap:10px;align-items:center;margin:12px 0}
+.bdg{position:relative;display:inline-grid;place-items:center;line-height:0}
+.bdg>i{position:absolute;inset:0;display:grid;place-items:center;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.bdg>i .i{width:42%;height:42%}
+.bdg:not(.got){filter:grayscale(1) brightness(.45)}
+.bdg.big{margin:6px auto}
+.ach-hero{display:flex;align-items:center;gap:14px}.ach-hero b{display:block;font-size:30px}.ach-hero small{color:var(--ink2);font-weight:600}
+.achg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.ach{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:16px;background:var(--s1);border:1px solid var(--line);text-align:center}
+.ach.got.gold,.ach.got.diamond{box-shadow:0 0 14px rgba(242,201,76,.18)}
+.ach b{font-size:13px;line-height:1.2}.ach small{font-size:11px;color:var(--ink2)}
+.ach.lock b{color:var(--ink3)}
+.ach-p{width:80%;height:5px;border-radius:99px;background:var(--s3);overflow:hidden}.ach-p i{display:block;height:100%;background:var(--ac)}
+.ach-tier{display:table;margin:8px auto 0;padding:3px 12px;border-radius:99px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#111}
+.ach-tier.bronze{background:#e3a06a}.ach-tier.silver{background:#cfd6dd}.ach-tier.gold{background:#f2c94c}.ach-tier.diamond{background:#8fd8ff}
+@media (prefers-reduced-motion:reduce){.stk-f .i,.stk-bar i::after{animation:none}}
 </style>
 </head>
 <body>
 <div id="app"><main id="main"></main><button id="mini" data-a="edOpen" hidden></button><nav id="nav"></nav></div>
-<script>const APP_VERSION='1.3.3';
+<script>const APP_VERSION='1.4';
 'use strict';
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -1028,7 +1070,7 @@ function tProfile(){
   h+=meCard();
   const lb=S.settings.lastBackup;if(ws.length>=5&&(!lb||Date.now()-lb>14*DAY))h+=`<div class="note" style="margin-bottom:14px"><b>Back up your data.</b> Everything lives only on this phone. ${lb?'Last backup '+esc(ago(lb))+'.':'No backup yet.'}<div style="margin-top:10px"><button class="btn sm soft" data-a="expBackup">Export backup</button></div></div>`;
   h+=`<div class="stats"><div class="stat"><b>${ws.length}</b><span>Workouts</span></div><div class="stat"><b>${thisW}</b><span>This week</span></div><div class="stat"><b>${fN(avg,1)}</b><span>Avg per week</span></div></div>`;
-  {const rs=rotStreak(),wst=weekStreak();h+=`<div class="stats" style="margin-top:8px"><div class="stat"><b>${wst}</b><span>Week streak</span></div><div class="stat"><b>${rs?rs.n:'-'}</b><span>${rs&&rs.mode!=='order'?'On schedule':'In a row'}</span></div><div class="stat"><b>${S.photos?.length||0}</b><span>Progress photos</span></div></div>`;}
+  h+=streakCard()+achCardHTML();
   const mx=Math.max(1,...wk.map(x=>x.c));
   h+=`<div class="card ch-card tap" style="margin-top:12px" data-a="calendar" role="button" aria-label="Workouts per week, open calendar"><h3>Workouts per week<span class="dim sm" style="float:right;font-weight:500">Calendar ›</span></h3><div class="sub">Last 12 weeks</div><div class="wb">${wk.map((x,i)=>`<div class="wb-c" title="${esc(fShort(x.t))}: ${x.c}"><div class="wb-a"><div class="wb-v">${x.c||''}</div><div class="wb-b ${x.c?'':'z'}" style="height:${x.c?Math.max(6,x.c/mx*100):2}%"></div></div><div class="wb-l">${i%3===2?esc(fD(x.t,{month:'short',day:'numeric'})):''}</div></div>`).join('')}</div></div>`;
   const yr=Date.now()-365*DAY;const rp=runPts().filter(p=>p.x>=yr),du=S.settings.dunit==='km'?'km':'mi',goal=S.settings.mileGoal;
@@ -1813,6 +1855,7 @@ A.wFeel=el=>{const w=S.workouts.find(x=>x.id===el.dataset.id);if(!w)return;const
 async function afterFinish(w,r0,wk0){await askFeel(w);
   const prs=records().wpr[w.id]||[];const t=w.tid&&tplById(w.tid);const r1=rotStreak(),wk1=weekStreak();
   const lines=[];if(r1&&r1.n>=2&&(!r0||r1.n>r0.n))lines.push(pick(STREAK_MSG(r1.n)));if(wk1>=2&&wk1>wk0)lines.push(pick(WEEK_MSG(wk1)));
+  const fresh=achCheck();for(const a of fresh.slice(0,3))lines.push(`Achievement unlocked: ${a.name}!`);if(fresh.length>3)lines.push(`Plus ${fresh.length-3} more badges.`);
   const party=prs.length||lines.length;
   const body=`${party?`<div class="cheer">${lines.map(l=>`<div>${esc(l)}</div>`).join('')}${prs.length?`<div>${esc(pick(PR_MSG))} ${plural(prs.length,'new record')}.</div>`:''}</div>`:''}
    <div class="stats"><div class="stat"><b>${esc(fDurShort(wDur(w)))}</b><span>Time</span></div><div class="stat"><b>${fN(wVolume(w),0)}</b><span>${S.settings.unit} lifted</span></div><div class="stat"><b>${prs.length}</b><span>${prs.length===1?'PR':'PRs'}</span></div></div>
@@ -1905,7 +1948,7 @@ A.phAdd=async()=>{const f=await pickImage();if(!f)return;const d=await shrinkImg
   let cat=phF!=='All'&&phF!=='Uncategorized'?phF:null;
   const r=sheet('Add progress photo',`<img src="${d}" class="ph-prev" alt=""><label class="fld" style="margin-top:12px"><span>Date</span><input class="inp" type="date" id="phd" value="${localD(t0)}"></label><div class="lbl">Category (optional)</div><div id="phcw">${catChips(cat,'data-pc')}</div>`,`<button class="btn" data-a="back">Cancel</button><button class="btn pri" id="phok">Save</button>`);
   r.el.addEventListener('click',async e=>{const b=e.target.closest('[data-pc]');if(!b)return;let v=b.dataset.pc;if(v==='__new'){v=await newCat();if(!v)return;}else if(v===cat)v=null;cat=v;$('#phcw',r.el).innerHTML=catChips(cat,'data-pc');});
-  $('#phok',r.el).onclick=async()=>{const t=parseLocal($('#phd',r.el).value)||Date.now();const id=uid();await DB.set('ph:'+id,d);S.photos=[...(S.photos||[]),{id,t:sod(t)+12*3600e3,cat}];save();popOv();render();toast('Photo saved');};};
+  $('#phok',r.el).onclick=async()=>{const t=parseLocal($('#phd',r.el).value)||Date.now();const id=uid();await DB.set('ph:'+id,d);S.photos=[...(S.photos||[]),{id,t:sod(t)+12*3600e3,cat}];save();popOv();render();const fr=achCheck();if(fr.length)celebrate('Achievement unlocked!',fr.map(a=>a.name));else toast('Photo saved');};};
 A.phView=async el=>{let P=phList();if(!P.some(p=>p.id===el.dataset.id)){phF='All';P=phList();}let i=P.findIndex(p=>p.id===el.dataset.id);if(i<0)return;
   const build=async()=>{const p=P[i];const d=await phGet(p.id);const m=measAt(p.t);
     return `<div class="phv"><img src="${d||''}" alt="">${P.length>1?`<div class="phv-c">${i+1} / ${P.length}</div>`:''}<div class="phv-d">${ic('cal')}<span>${esc(fMed(p.t))}</span></div><button class="phv-cat" id="phcat">${esc(p.cat||'Add category')}</button>${m.length?`<div class="phv-m">${m.map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''}</div>
@@ -1965,14 +2008,16 @@ const CHANGES=[{v:'1.3',items:[
   'Optional: enter weight by tapping the plates on one side (Settings, Workout).',
   'Bar weights and plates can be changed right from the Workout tab.']},
   {v:'1.3.1',items:['Progress photos look the part: a clearer how-to and bolder date and measurement labels.','Save a progress photo to your phone, as is or with the date and measurements on it.']},
+  {v:'1.4',items:['A livelier streak card on Profile: streak level, your best ever, and how close the next badge is.','Achievements: over 60 shiny badges for workouts, streaks, PRs, big lifts, mile times, photos and more. Tap Achievements on Profile.','New badges pop up with confetti when you earn them.']},
   {v:'1.3.3',items:['Progress photo categories: Front, Back, Side, Arms, Chest, Shoulders, Abs, Legs, Glutes, or make your own. Filter your photos by category.','Add photo now sits next to Save all.']},
   {v:'1.3.2',items:['Swipe left and right between progress photos.','The calendar shows a camera on days you took progress photos. Tap it to open the photo.','Save all progress photos at once.','Choose Type it or By plates for weights right on the Workout tab, with a quick how-to.']}];
-function whatsNewHTML(since){const list=CHANGES.filter(c=>!since||verGt(c.v,since));return list.map(c=>`<div class="sec-t">Version ${esc(c.v)}</div>${ulH(c.items)}`).join('');}
+function whatsNewHTML(since){const list=CHANGES.filter(c=>!since||verGt(c.v,since)).sort((a,b)=>verGt(a.v,b.v)?-1:1);return list.map(c=>`<div class="sec-t">Version ${esc(c.v)}</div>${ulH(c.items)}`).join('');}
 function verGt(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0;}return false;}
 function maybeWhatsNew(){let seen=null;try{seen=localStorage.getItem('bd_seen_ver');}catch(e){}
   const fresh=!seen&&!S.workouts.length&&!S.templates.length;try{localStorage.setItem('bd_seen_ver',APP_VERSION);}catch(e){}
   if(fresh||seen===APP_VERSION)return false;const h=whatsNewHTML(seen&&seen!=='0'?seen:null);if(!h)return false;
-  tipOpen=true;sheet(`What's new in ${APP_VERSION}`,h,`<button class="btn pri" data-a="back">Got it</button>`,{onClose:()=>{tipOpen=false;}});return true;}
+  const n=CHANGES.filter(c=>!seen||seen==='0'||verGt(c.v,seen)).length;
+  tipOpen=true;sheet(n>1?`${n} updates since you last opened`:`What's new in ${APP_VERSION}`,(n>1&&seen&&seen!=='0'?`<div class="muted sm" style="margin-bottom:4px">You were on version ${esc(seen)}. Here is everything you missed, newest first.</div>`:'')+h,`<button class="btn pri" data-a="back">Got it</button>`,{onClose:()=>{tipOpen=false;}});return true;}
 A.plateMode=el=>{S.settings.plateEntry=el.dataset.v==='1';save();render();if(ED)renderEd();toast(S.settings.plateEntry?'Weight by plates is on':'Typing weights');};
 A.whatsNew=()=>sheet("What's new",whatsNewHTML(null));
 
@@ -2014,6 +2059,73 @@ A.phSaveAll=async()=>{const P=phList();if(!P.length)return;
   for(const p of P){const d=await phGet(p.id);if(!d)continue;let nm=`progress-${localD(p.t)}${p.cat?'-'+p.cat.toLowerCase().replace(/[^a-z0-9]+/g,'-'):''}${k==='card'?'-stats':''}`;used[nm]=(used[nm]||0)+1;if(used[nm]>1)nm+='-'+used[nm];list.push([nm+'.jpg',k==='card'?await phCard(d,p.t,measAt(p.t),p.cat):d]);}
   saveImages(list);};
 const CAM_SVG='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="#4384ff"/><circle cx="12" cy="12.8" r="3.6" fill="#111316"/><circle cx="12" cy="12.8" r="2.2" fill="#9cc0ff"/></svg>';
+
+/* ----- streak card (Profile) ----- */
+function bestWeekStreak(){const wk=[...new Set(S.workouts.map(w=>sow(w.start)))].sort((a,b)=>a-b);let best=0,run=0,prev=null;
+  for(const t of wk){run=prev!=null&&Math.round((t-prev)/DAY)===7?run+1:1;if(run>best)best=run;prev=t;}return best;}
+const STREAK_TIERS=[[0,'Start a streak','Train this week to light it up'],[1,'Warming up','Every streak starts with one'],[3,'Heating up','Momentum is building'],[6,'On fire','Consistency is your superpower'],[12,'Unstoppable','This is who you are now'],[26,'Legendary','Half a year without a miss']];
+const WEEK_GOALS=[2,4,8,12,26,52,104];
+function streakCard(){const w=weekStreak(),rs=rotStreak(),best=Math.max(bestWeekStreak(),w);const tier=[...STREAK_TIERS].reverse().find(t=>w>=t[0]);
+  const thisWk=S.workouts.some(x=>sow(x.start)===sow(Date.now()));const goal=WEEK_GOALS.find(g=>g>w)||w+52;const prevG=[...WEEK_GOALS].reverse().find(g=>g<=w)||0;
+  const pct=Math.round((w-prevG)/(goal-prevG)*100);const hot=w>=3?'hot':w>=1?'warm':'cold';
+  const nudge=w&&!thisWk?`<div class="stk-n">${ic('clock')}Train this week to keep your ${w}-week streak alive</div>`:'';
+  return `<div class="stk ${hot}"><div class="stk-top"><span class="stk-f">${ic('fire')}</span><div class="grow"><div class="stk-t">${esc(tier[1])}</div><div class="stk-s">${esc(tier[2])}</div></div><div class="stk-best"><small>Best</small><b>${best}</b></div></div>
+   <div class="stk-row"><div><b>${w}</b><span>${w===1?'week':'weeks'} in a row</span></div>${rs?`<div><b>${rs.n}</b><span>${rs.mode!=='order'?'on schedule':'workouts in a row'}</span></div>`:`<div data-a="rotEdit" role="button"><b>-</b><span>Set a rotation to track this</span></div>`}</div>
+   <div class="stk-bar"><i style="width:${Math.max(4,pct)}%"></i></div><div class="stk-g">${goal-w} more ${goal-w===1?'week':'weeks'} to the ${goal}-week badge</div>${nudge}</div>`;}
+
+/* ----- achievements: worked out from your history, unlocked dates kept in S.ach ----- */
+const TIERS=['bronze','silver','gold','diamond'];
+const lbOf=kg=>kg==null?0:kg*2.20462;
+function achStats(){if(achStats.v===dataVer)return achStats.s;const R=records();const ws=S.workouts;
+  const lift=id=>lbOf(R.ex[id]&&R.ex[id].mw);let vol=0;for(const w of ws)vol+=wVolume(w,'lb');
+  const hr=w=>new Date(w.start).getHours();const rp=runPts();const mile=rp.length?Math.min(...rp.map(p=>p.y))*(S.settings.dunit==='km'?1.609:1):null;
+  const s={n:ws.length,wk:Math.max(bestWeekStreak(),weekStreak()),rot:(rotStreak()||{}).n||0,prs:Object.values(R.wpr).reduce((a,b)=>a+b.length,0),vol,
+    bench:lift('x-bench-press-barbell'),squat:lift('x-squat-barbell'),dl:lift('x-deadlift-barbell'),mile,photos:(S.photos||[]).length,feel:ws.filter(w=>w.feel).length,
+    early:ws.filter(w=>hr(w)<7).length,late:ws.filter(w=>hr(w)>=21).length,meas:Object.values(S.measures||{}).reduce((a,b)=>a+(b||[]).length,0),
+    ex:Object.keys(R.ex).length,great:ws.filter(w=>w.feel===5).length};
+  achStats.v=dataVer;achStats.s=s;return s;}
+const fK=n=>n>=1e6?fN(n/1e6,1)+'M':n>=1e3?fN(n/1e3,0)+'k':fN(n,0);
+/* [group, icon, name maker, stat, thresholds, unit, names per level, lower-is-better] */
+const ACH_GROUPS=[
+  ['Workouts','dumb','n',[1,10,25,50,100,250,500,1000],v=>`${v} workouts`,['First rep','Getting started','Regular','Committed','Century club','Iron habit','Gym rat','Built different']],
+  ['Weekly streak','fire','wk',[2,4,8,12,26,52],v=>`${v} weeks in a row`,['Back to back','Month strong','Two-month run','Quarter beast','Half-year hero','Year of iron']],
+  ['Rotation','rot','rot',[3,5,10,25],v=>`${v} workouts in a row on your rotation`,['On track','Locked in','Machine','Clockwork']],
+  ['Records','trophy','prs',[1,10,50,100,250],v=>`${v} personal records`,['First PR','PR hunter','Record breaker','PR machine','History maker']],
+  ['Total lifted','weight','vol',[10000,100000,500000,1000000,5000000],v=>`${fK(v)} lb lifted`,['Ten thousand','Hundred K','Half a million','Millionaire','Five million']],
+  ['Bench press','dumb','bench',[135,185,225,275,315],v=>`Bench ${v} lb`,['One plate bench','Bench 185','Two plate bench','Bench 275','Three plate bench']],
+  ['Squat','dumb','squat',[135,225,315,405],v=>`Squat ${v} lb`,['One plate squat','Two plate squat','Three plate squat','Four plate squat']],
+  ['Deadlift','dumb','dl',[225,315,405,495],v=>`Deadlift ${v} lb`,['Two plate pull','Three plate pull','Four plate pull','Five plate pull']],
+  ['Mile','run','mile',[600,540,480,420],v=>`Mile under ${fmtDur(v)}`,['Sub 10','Sub 9','Sub 8','Sub 7'],1],
+  ['Variety','note','ex',[10,25,50],v=>`${v} different exercises`,['Explorer','Well rounded','Jack of all lifts']],
+  ['Early bird','clock','early',[1,10,50],v=>`${v} workouts before 7 AM`,['Rise and grind','Dawn patrol','Sunrise legend']],
+  ['Night owl','clock','late',[1,10,50],v=>`${v} workouts after 9 PM`,['Late shift','Night owl','Midnight iron']],
+  ['Progress photos','ruler','photos',[1,10,25],v=>`${v} progress photos`,['Say cheese','Photo log','Transformation']],
+  ['Check-ins','check','feel',[5,25,100],v=>`Rate ${v} workouts`,['Self aware','In tune','Mind and muscle']],
+  ['Feel great','fire','great',[5,25],v=>`${v} "Feel great, look great" workouts`,['Feeling it','Glowing']],
+  ['Measurements','ruler','meas',[1,10,50],v=>`Log ${v} measurements`,['Measured','Tracking','Data driven']]];
+function achList(){const s=achStats();const out=[];
+  for(const [g,icn,k,th,desc,names,low] of ACH_GROUPS){const v=s[k];th.forEach((t,i)=>{const got=v!=null&&(low?v<=t:v>=t);
+    const prog=v==null?0:low?(got?1:Math.max(0,Math.min(.95,(th[0]*1.5-v)/(th[0]*1.5-t)))):Math.min(1,v/t);
+    out.push({id:k+':'+t,g,icon:icn,name:names[i],desc:desc(t),tier:TIERS[Math.min(3,Math.floor(i*4/th.length))],got,prog,cur:v,k});});}
+  return out;}
+function achCheck(){const A=achList();S.ach=S.ach||null;const first=!S.ach;const ach=S.ach||{};const fresh=[];
+  for(const a of A)if(a.got&&!ach[a.id]){ach[a.id]=Date.now();if(!first)fresh.push(a);}
+  if(first||fresh.length){S.ach=ach;save();}return fresh;}
+function badgeSVG(a,sz=64){const C={bronze:['#f0b27a','#a0522d'],silver:['#f2f5f8','#8a96a3'],gold:['#ffe27a','#d4900c'],diamond:['#b9f2ff','#4384ff']}[a.tier];const id='g'+a.id.replace(/[^a-z0-9]/gi,'');
+  return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset="1" stop-color="${C[1]}"/></linearGradient></defs>
+   <path d="M32 3l25 14.5v29L32 61 7 46.5v-29z" fill="url(#${id})" stroke="rgba(255,255,255,.55)" stroke-width="2"/><path d="M32 10l19 11v22L32 54 13 43V21z" fill="rgba(17,19,22,.28)"/>${a.got?`<linearGradient id="s${id}" x1="0" y1="0" x2="1" y2="0" gradientTransform="translate(-1 0)"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" values="-1 0;1 0;1 0" keyTimes="0;.6;1" dur="3.2s" repeatCount="indefinite"/></linearGradient><path d="M32 3l25 14.5v29L32 61 7 46.5v-29z" fill="url(#s${id})"/>`:''}</svg>`;}
+function achCardHTML(){const A=achList();achCheck();const n=A.filter(a=>a.got).length;const recent=A.filter(a=>a.got).sort((a,b)=>Math.round(((S.ach[b.id]||0)-(S.ach[a.id]||0))/6e4)||TIERS.indexOf(b.tier)-TIERS.indexOf(a.tier)).slice(0,5);
+  return `<button class="achc" data-a="achOpen"><div class="achc-h"><span class="achc-i">${ic('trophy')}</span><div class="grow"><b>Achievements</b><small>${n} of ${A.length} unlocked</small></div><span class="achc-go">View ›</span></div>
+   <div class="achc-r">${recent.map(a=>`<span class="bdg got ${a.tier}">${badgeSVG(a,40)}<i>${ic(a.icon)}</i></span>`).join('')}${recent.length?'':'<span class="muted sm">Finish a workout to earn your first badge</span>'}</div>
+   <div class="stk-bar gold"><i style="width:${Math.max(3,Math.round(n/A.length*100))}%"></i></div></button>`;}
+A.achOpen=()=>{achCheck();const A=achList();const groups=[...new Set(A.map(a=>a.g))];const n=A.filter(a=>a.got).length;
+  const body=`<div class="ach-hero"><span class="achc-i big">${ic('trophy')}</span><div><b>${n} / ${A.length}</b><small>badges unlocked</small></div></div><div class="stk-bar gold" style="margin:10px 0 18px"><i style="width:${Math.max(3,Math.round(n/A.length*100))}%"></i></div>
+   ${groups.map(g=>{const L=A.filter(a=>a.g===g);return `<div class="sec-t">${esc(g)} <span class="dim">${L.filter(a=>a.got).length}/${L.length}</span></div><div class="achg">${L.map(a=>`<button class="ach ${a.got?'got':'lock'} ${a.tier}" data-ach="${esc(a.id)}"><span class="bdg ${a.got?'got':''} ${a.tier}">${badgeSVG(a,62)}<i>${ic(a.icon)}</i></span><b>${esc(a.name)}</b>${a.got?`<small>${esc(fShort(S.ach[a.id]))}</small>`:`<span class="ach-p"><i style="width:${Math.round(a.prog*100)}%"></i></span>`}</button>`).join('')}</div>`;}).join('')}`;
+  const r=page('Achievements',body,{cls:'achpg'});
+  r.el.addEventListener('click',e=>{const b=e.target.closest('[data-ach]');if(!b)return;const a=A.find(x=>x.id===b.dataset.ach);if(!a)return;
+    sheet(a.name,`<div style="text-align:center"><span class="bdg big ${a.got?'got':''} ${a.tier}">${badgeSVG(a,120)}<i>${ic(a.icon)}</i></span><div class="ach-tier ${a.tier}">${a.tier}</div><p style="margin:8px 0 4px;font-weight:700">${esc(a.desc)}</p>
+      <div class="muted sm">${a.got?`Unlocked ${esc(fMed(S.ach[a.id]))}`:a.cur!=null&&a.k!=='mile'?`You're at ${a.k==='vol'?fK(a.cur)+' lb':fN(a.cur,0)}. Keep going.`:'Keep going.'}</div></div>`);
+    if(a.got)confetti();});};
 
 /* ---------- how-to guide, first-visit tips, iPhone install note ---------- */
 /* One list feeds both the guide page (Profile > ? or Settings > How to use) and the tip
@@ -2080,7 +2192,9 @@ const GUIDE=[
     'History shows each entry and the change from the one before. Tap the trash can to delete one.']},
   {k:'profile',t:'Profile tab',b:[
     'Your profile card at the top: tap the picture to add your name and photo (only on this phone). Import CSV brings in history from another app.',
-    'Totals, streaks, workouts per week for the last 12 weeks (tap it for the calendar), and your mile or kilometre pace from logged runs. The pencil sets a pace goal.',
+    'The streak card shows your weeks in a row, your rotation streak, your best ever and how close the next badge is. Train at least once a week to keep it alive.',
+    'Achievements: tap the card to see every badge. Earned ones shine, locked ones show your progress. Tap a badge for details.',
+    'Totals, workouts per week for the last 12 weeks (tap it for the calendar), and your mile or kilometre pace from logged runs. The pencil sets a pace goal.',
     'Dashboard: tap + to pin a chart for any exercise. The three dots move or remove it.',
     'The gear opens Settings. The i button opens this guide.']},
   {k:'settings',t:'Settings',b:[
