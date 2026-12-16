@@ -432,11 +432,17 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 .pht-n{width:38px;height:38px;border-radius:50%;background:var(--acs);color:var(--ac);display:grid;place-items:center;flex:none}.pht-n .i{width:20px;height:20px}
 .pht-i b{display:block;font-size:15px}.pht-i small{display:block;color:var(--ink2);font-size:13px;line-height:1.35}
 .pht-note{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(67,132,255,.2),rgba(45,181,106,.18));font-weight:700;font-size:14px;line-height:1.4}.pht-note .i{color:#f39c38;flex:none;width:20px;height:20px}
+
+.wentry{margin-top:12px}.wentry h3{display:flex;align-items:center;gap:8px;font-size:17px}.wentry h3 .i{color:var(--ac);width:20px;height:20px}
+.phv-c{position:absolute;left:10px;bottom:10px;background:rgba(17,19,22,.8);color:var(--ink);font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px}
+.phv{touch-action:pan-y}
+.cal-p{position:absolute;bottom:-2px;left:-2px;display:grid;line-height:0;background:var(--s1);border-radius:5px;padding:1px}
+.cal-d.pho{background:var(--acs)}
 </style>
 </head>
 <body>
 <div id="app"><main id="main"></main><button id="mini" data-a="edOpen" hidden></button><nav id="nav"></nav></div>
-<script>const APP_VERSION='1.3.1';
+<script>const APP_VERSION='1.3.2';
 'use strict';
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -913,7 +919,10 @@ function tWorkout(){
   if(!r&&!ACT&&S.templates.length)h+=`<button class="card" data-a="rotEdit" style="display:flex;width:100%;align-items:center;gap:12px;text-align:left">${ic('rot')}<span class="grow"><b>Set up a rotation</b><br><span class="muted sm">In order, by weekday, or a repeating cycle with rest days</span></span></button>`;
   h+=`<h2 class="sec">Quick start</h2><div class="row"><button class="btn pri grow" data-a="startEmpty">Start an empty workout</button></div>
    <div class="tools" style="margin-top:10px"><button class="tool" data-a="logRun">${ic('run')}Log a run</button><button class="tool" data-a="plateTool">${ic('plates')}Plate calculator</button><button class="tool" data-a="ormTool">${ic('calc')}1RM calculator</button></div>
-   <button class="btn block" style="margin-top:10px" data-a="barsEdit">${ic('weight')}Bar weights and plates</button>`;
+   <div class="card wentry"><h3>${ic('plates')}Entering weight</h3>
+    <div class="seg" style="margin:10px 0">${[[0,'Type it'],[1,'By plates']].map(([v,l])=>`<button class="${!!S.settings.plateEntry===!!v?'on':''}" data-a="plateMode" data-v="${v}">${l}</button>`).join('')}</div>
+    <div class="muted sm">${S.settings.plateEntry?'Tap the weight box on a barbell or plate-loaded exercise, then tap the plates on one side. The total includes the bar, so 2 × 45 per side on an Olympic bar is 225.':'Type the total weight in the box. Switch to By plates to tap the plates on one side instead.'}</div>
+    <button class="btn block" style="margin-top:10px" data-a="barsEdit">${ic('weight')}Bar weights and plates</button></div>`;
   h+=`<h2 class="sec">Templates <span class="c">${S.templates.length}</span><span class="sp"></span><button class="ib ac" data-a="newTpl" aria-label="New template">${ic('plus')}</button></h2>`;
   if(!S.templates.length)h+=`<div class="card empty"><b>No templates yet</b>Make as many as you want. No limits here.<div class="row" style="justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn soft" data-a="newTpl">New template</button><button class="btn" data-a="impStrong">Import CSV</button></div></div>`;
   else h+=`<div class="tpls">${S.templates.map(t=>{const l=lastDoneTpl(t);const ri=(S.settings.rotMode||'order')==='order'?S.settings.rot.indexOf(t.id):-1;return `<div class="tpl" data-a="tplView" data-id="${t.id}" role="button" tabindex="0"><h3>${esc(t.name)}</h3><button class="ib mb" data-a="tplMenu" data-id="${t.id}" aria-label="Template options">${ic('more')}</button><div class="ex">${esc(tplSummary(t))}</div><div class="meta">${ic('clock','')}<span>${esc(l?ago(l.start):'Not done yet')}</span>${ri>=0?`<span class="badge" style="margin-left:auto">Rotation ${ri+1}</span>`:''}</div></div>`;}).join('')}</div>`;
@@ -1555,12 +1564,13 @@ A.wToTpl=el=>{const w=S.workouts.find(x=>x.id===el.dataset.id);if(!w)return;cons
   S.templates.push(t);save();render();toast(`Template "${t.name}" created`);};
 
 /* ---------- calendar ---------- */
-A.calendar=()=>{const ws=wDesc();const days={};for(const w of ws){const k=sod(w.start);(days[k]=days[k]||[]).push(w);}
+A.calendar=()=>{const ws=wDesc();const days={};const phDays={};for(const p of S.photos||[])phDays[sod(p.t)]=phDays[sod(p.t)]||p.id;for(const w of ws){const k=sod(w.start);(days[k]=days[k]||[]).push(w);}
   const now=new Date();const first=ws.length?new Date(ws[ws.length-1].start):new Date(now.getFullYear(),now.getMonth()-2,1);
   const d=new Date(first.getFullYear(),first.getMonth(),1);let h='<div class="cal">';const today=sod(Date.now());
   while(d<=now){const y=d.getFullYear(),mo=d.getMonth();const n=new Date(y,mo+1,0).getDate();const off=new Date(y,mo,1).getDay();const cnt=ws.filter(w=>{const x=new Date(w.start);return x.getFullYear()===y&&x.getMonth()===mo;}).length;
     h+=`<h4>${esc(d.toLocaleDateString(undefined,{month:'long',year:'numeric'}))} <span class="dim sm" style="font-weight:500">· ${plural(cnt,'workout')}</span></h4><div class="cal-g">${['S','M','T','W','T','F','S'].map(x=>`<span class="dw">${x}</span>`).join('')}${'<span></span>'.repeat(off)}`;
-    for(let i=1;i<=n;i++){const k=new Date(y,mo,i).getTime();const has=days[k];const fl=has&&has.find(w=>w.feel);h+=has?`<button class="cal-d has ${fl?'ff':''} ${k===today?'today':''}" data-cd="${k}">${i}${fl?`<i class="cal-f">${faceSVG(fl.feel,14)}</i>`:''}</button>`:`<span class="cal-d ${k===today?'today':''}">${i}</span>`;}
+    for(let i=1;i<=n;i++){const k=new Date(y,mo,i).getTime();const has=days[k];const fl=has&&has.find(w=>w.feel);const pic=phDays[k];const pi=pic?`<i class="cal-p" aria-label="Progress photo">${CAM_SVG}</i>`:'';
+      h+=has?`<button class="cal-d has ${fl?'ff':''} ${k===today?'today':''}" data-cd="${k}">${i}${fl?`<i class="cal-f">${faceSVG(fl.feel,14)}</i>`:''}${pi}</button>`:pic?`<button class="cal-d pho ${k===today?'today':''}" data-a="phView" data-id="${pic}">${i}${pi}</button>`:`<span class="cal-d ${k===today?'today':''}">${i}</span>`;}
     h+='</div>';d.setMonth(d.getMonth()+1);}
   h+='</div>';const r=sheet('Calendar',h);const el=r.el;const b=$('.sh-b',el);b.scrollTop=b.scrollHeight;
   el.addEventListener('click',async e=>{const t=e.target.closest('[data-cd]');if(!t)return;const list=days[+t.dataset.cd];if(list.length===1){popOv();openW(list[0].id);}else{const v=await choose(fMed(+t.dataset.cd),list.map(w=>({l:w.name,s:fT(w.start),v:w.id})));if(v){popOv();openW(v);}}});};
@@ -1870,7 +1880,7 @@ function measAt(t){const out=[];for(const [k,l] of MEAS){const a=(S.measures[k]|
 function photosHTML(){const P=(S.photos||[]).slice().sort((a,b)=>b.t-a.t);
   return `<h2 class="sec">Progress photos<span class="sp"></span><button class="ib ac" data-a="phAdd" aria-label="Add photo">${ic('plus')}</button></h2>
    ${P.length?`<div class="phg">${P.map(p=>`<button class="ph" data-a="phView" data-id="${p.id}"><img data-ph="${p.id}" alt=""><span>${esc(fShort(p.t))}</span></button>`).join('')}</div>`:`<div class="card phcard"><h3>How to take progress photos</h3>${phTipsHTML()}<button class="btn pri block" style="margin-top:14px" data-a="phAdd">${ic('plus')}Add your first photo</button></div>`}
-   ${P.length?`<button class="btn block" style="margin-top:10px" data-a="phTips">How to take progress photos</button>`:''}`;}
+   ${P.length?`<div class="g2" style="margin-top:10px"><button class="btn" data-a="phTips">How to take them</button><button class="btn soft" data-a="phSaveAll">${ic('dl')}Save all</button></div>`:''}`;}
 function fillPhotos(root=document){for(const im of $$('img[data-ph]',root)){if(im.src)continue;phGet(im.dataset.ph).then(d=>{if(d)im.src=d;});}}
 A.phTips=()=>sheet('How to take progress photos',phTipsHTML());
 A.phAdd=async()=>{const f=await pickImage();if(!f)return;const d=await shrinkImg(f,1280,.8);if(!d){toast('Could not read that picture');return;}
@@ -1879,9 +1889,12 @@ A.phAdd=async()=>{const f=await pickImage();if(!f)return;const d=await shrinkImg
   $('#phok',r.el).onclick=async()=>{const t=parseLocal($('#phd',r.el).value)||Date.now();const id=uid();await DB.set('ph:'+id,d);S.photos=[...(S.photos||[]),{id,t:sod(t)+12*3600e3}];save();popOv();render();toast('Photo saved');};};
 A.phView=async el=>{let P=(S.photos||[]).slice().sort((a,b)=>a.t-b.t);let i=P.findIndex(p=>p.id===el.dataset.id);if(i<0)return;
   const build=async()=>{const p=P[i];const d=await phGet(p.id);const m=measAt(p.t);
-    return `<div class="phv"><img src="${d||''}" alt=""><div class="phv-d">${ic('cal')}<span>${esc(fMed(p.t))}</span></div>${m.length?`<div class="phv-m">${m.map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''}</div>
+    return `<div class="phv"><img src="${d||''}" alt="">${P.length>1?`<div class="phv-c">${i+1} / ${P.length}</div>`:''}<div class="phv-d">${ic('cal')}<span>${esc(fMed(p.t))}</span></div>${m.length?`<div class="phv-m">${m.map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''}</div>
      <div class="row" style="margin-top:12px"><button class="btn" id="phprev" ${i?'':'disabled'}>Older</button><button class="btn" id="phnext" ${i<P.length-1?'':'disabled'}>Newer</button><span class="grow"></span><button class="btn soft" id="phsave">${ic('dl')}Save</button><button class="btn dsoft" id="phdel">Delete</button></div>`;};
   const r=page('Progress photo',await build());const el2=r.el;const re=async()=>{$('.pg-b .wrap',el2).innerHTML=await build();};
+  let sx=null,sy=0;el2.addEventListener('touchstart',e=>{if(!e.target.closest('.phv'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+  el2.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
+    if(dx<0&&i<P.length-1){i++;re();}else if(dx>0&&i>0){i--;re();}},{passive:true});
   el2.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='phprev'&&i>0){i--;re();}if(t.id==='phnext'&&i<P.length-1){i++;re();}if(t.id==='phsave')phSave(P[i]);
     if(t.id==='phdel'&&await ask('Delete this photo? It is removed from this phone.',{ok:'Delete',danger:1})){const id=P[i].id;S.photos=(S.photos||[]).filter(p=>p.id!==id);DB.set('ph:'+id,null);save();popOv();render();}});};
 async function photosForBackup(){const out=[];for(const p of S.photos||[]){const d=await phGet(p.id);if(d)out.push({...p,img:d});}return out;}
@@ -1930,13 +1943,15 @@ const CHANGES=[{v:'1.3',items:[
   'Profile card with your name and photo, plus Import CSV right there.',
   'Optional: enter weight by tapping the plates on one side (Settings, Workout).',
   'Bar weights and plates can be changed right from the Workout tab.']},
-  {v:'1.3.1',items:['Progress photos look the part: a clearer how-to and bolder date and measurement labels.','Save a progress photo to your phone, as is or with the date and measurements on it.']}];
+  {v:'1.3.1',items:['Progress photos look the part: a clearer how-to and bolder date and measurement labels.','Save a progress photo to your phone, as is or with the date and measurements on it.']},
+  {v:'1.3.2',items:['Swipe left and right between progress photos.','The calendar shows a camera on days you took progress photos. Tap it to open the photo.','Save all progress photos at once.','Choose Type it or By plates for weights right on the Workout tab, with a quick how-to.']}];
 function whatsNewHTML(since){const list=CHANGES.filter(c=>!since||verGt(c.v,since));return list.map(c=>`<div class="sec-t">Version ${esc(c.v)}</div>${ulH(c.items)}`).join('');}
 function verGt(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0;}return false;}
 function maybeWhatsNew(){let seen=null;try{seen=localStorage.getItem('bd_seen_ver');}catch(e){}
   const fresh=!seen&&!S.workouts.length&&!S.templates.length;try{localStorage.setItem('bd_seen_ver',APP_VERSION);}catch(e){}
   if(fresh||seen===APP_VERSION)return false;const h=whatsNewHTML(seen&&seen!=='0'?seen:null);if(!h)return false;
   tipOpen=true;sheet(`What's new in ${APP_VERSION}`,h,`<button class="btn pri" data-a="back">Got it</button>`,{onClose:()=>{tipOpen=false;}});return true;}
+A.plateMode=el=>{S.settings.plateEntry=el.dataset.v==='1';save();render();if(ED)renderEd();toast(S.settings.plateEntry?'Weight by plates is on':'Typing weights');};
 A.whatsNew=()=>sheet("What's new",whatsNewHTML(null));
 
 /* ----- bar weights and owned plates, reachable from the Workout tab and the plate picker (same values as Settings) ----- */
@@ -1961,11 +1976,21 @@ function phCard(src,t,m){return new Promise(res=>{const im=new Image();im.onload
       m.forEach(([l,v],j)=>{const y=by+1*u+j*rh;x.fillStyle='#a3adb7';x.font=`600 ${2*u}px ${F}`;x.fillText(l,bx+bw-2*u,y+2*u);x.fillStyle='#eef1f4';x.font=`800 ${3*u}px ${F}`;x.fillText(v,bx+bw-2*u,y+4.7*u);});x.textAlign='left';}
     x.font=`800 ${2.2*u}px ${F}`;x.fillStyle='rgba(255,255,255,.75)';x.textAlign='right';x.fillText('BUILT DIFFERENT',W-2.5*u,H-3*u);
     res(c.toDataURL('image/jpeg',.9));};im.onerror=()=>res(src);im.src=src;});}
-function saveImage(name,dataUrl){
-  if(NATIVE&&NATIVE.saveImage){try{const ok=NATIVE.saveImage(name,dataUrl);toast(ok?'Saved to Pictures/Built Different':'Could not save the photo');return;}catch(e){}}
-  const b64=dataUrl.split(',')[1],bin=atob(b64),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);const blob=new Blob([a],{type:'image/jpeg'});
-  if(IOS&&navigator.canShare){try{const f=new File([blob],name,{type:'image/jpeg'});if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return;}}catch(e){}}
-  const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove();},2000);toast('Photo saved to your Downloads');}
+const jpgBlob=d=>{const bin=atob(d.split(',')[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:'image/jpeg'});};
+function saveImage(name,dataUrl){saveImages([[name,dataUrl]]);}
+/* Android saves straight to Pictures/Built Different; iPhone opens the Share sheet (Save Images); elsewhere they download */
+async function saveImages(list){if(!list.length)return;
+  if(NATIVE&&NATIVE.saveImage){let n=0;for(const [nm,d] of list){try{if(NATIVE.saveImage(nm,d))n++;}catch(e){}}toast(n?`${plural(n,'photo')} saved to Pictures/Built Different`:'Could not save the photos');return;}
+  const files=list.map(([nm,d])=>new File([jpgBlob(d)],nm,{type:'image/jpeg'}));
+  if(IOS&&navigator.canShare){try{if(navigator.canShare({files})){navigator.share({files}).catch(()=>{});return;}}catch(e){}}
+  for(const f of files){const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove();},4000);await new Promise(r=>setTimeout(r,350));}
+  toast(files.length>1?`${files.length} photos saved to your Downloads`:'Photo saved to your Downloads');}
+A.phSaveAll=async()=>{const P=(S.photos||[]).slice().sort((a,b)=>a.t-b.t);if(!P.length)return;
+  const k=await choose(`Save all ${P.length} photos`,[{l:'With date and measurements',s:'Ready to share',ic:'ruler',v:'card'},{l:'Photos only',ic:'dl',v:'raw'}]);if(k==null)return;
+  toast('Preparing photos...');const list=[];const used={};
+  for(const p of P){const d=await phGet(p.id);if(!d)continue;let nm=`progress-${localD(p.t)}${k==='card'?'-stats':''}`;used[nm]=(used[nm]||0)+1;if(used[nm]>1)nm+='-'+used[nm];list.push([nm+'.jpg',k==='card'?await phCard(d,p.t,measAt(p.t)):d]);}
+  saveImages(list);};
+const CAM_SVG='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 7h3l2-2.5h6L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" fill="#4384ff"/><circle cx="12" cy="12.8" r="3.6" fill="#111316"/><circle cx="12" cy="12.8" r="2.2" fill="#9cc0ff"/></svg>';
 
 /* ---------- how-to guide, first-visit tips, iPhone install note ---------- */
 /* One list feeds both the guide page (Profile > ? or Settings > How to use) and the tip
@@ -1981,7 +2006,7 @@ const GUIDE=[
     'Next up shows the next template in your rotation. Tap Start to begin it, or Skip to move to the one after.',
     'The flame line on Next up is your streak: workouts in a row in rotation order (or scheduled days done on their day), and weeks in a row with at least one workout.',
     'In an in-order rotation, tap any name on the Next up card to make it next. The pencil changes the rotation.',
-    'Quick start: start an empty workout, log a run, or open the plate and 1RM calculators. Bar weights and plates changes your bar weights and the plates you own.',
+    'Quick start: start an empty workout, log a run, or open the plate and 1RM calculators. Entering weight: pick Type it or By plates. Bar weights and plates changes your bar weights and the plates you own.',
     'Templates: tap one to preview it and start. Tap the three dots to edit, duplicate, add it to the rotation or delete it. The + makes a new one.',
     'A workout in progress stays at the top. Tap it to go back in.']},
   {k:'live',t:'During a workout',b:[
@@ -2007,7 +2032,7 @@ const GUIDE=[
   {k:'history',t:'History tab',b:[
     'Every finished workout, newest first, grouped by month, with time, volume and PRs.',
     'Tap a workout to see every set. From there: edit it (pencil), repeat it, or save it as a template.',
-    'The calendar button at the top shows which days you trained, with the face you picked for how each workout went.']},
+    'The calendar button at the top shows which days you trained, with the face you picked for how each workout went. A camera marks days with progress photos.']},
   {k:'wview',t:'Workout details',b:[
     'Trophies mark personal records set in this workout.',
     'How did it go: tap a face to rate the workout, or change the rating later.',
@@ -2025,7 +2050,7 @@ const GUIDE=[
   {k:'measure',t:'Measure tab',b:[
     'Track body weight, body fat, daily protein and body-part sizes.',
     'Tap one to add an entry, see its chart, or set a goal line.',
-    'Progress photos: tap + to add one from your camera or gallery. Each photo shows its date and your latest measurements from that day or before. Open a photo and tap Save to keep a copy, as is or with the date and measurements drawn on. Photos stay on this phone and go into backups.']},
+    'Progress photos: tap + to add one from your camera or gallery. Each photo shows its date and your latest measurements from that day or before. Swipe between photos. Save all keeps a copy of every photo. Open a photo and tap Save to keep a copy, as is or with the date and measurements drawn on. Photos stay on this phone and go into backups.']},
   {k:'mitem',t:'Measurements',b:[
     'Add entry saves today\'s value (change the date if needed).',
     'Set a goal to draw a goal line on the chart.',
