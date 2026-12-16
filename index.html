@@ -484,11 +484,15 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 .ach-tier{display:table;margin:8px auto 0;padding:3px 12px;border-radius:99px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#111}
 .ach-tier.bronze{background:#e3a06a}.ach-tier.silver{background:#cfd6dd}.ach-tier.gold{background:#f2c94c}.ach-tier.diamond{background:#8fd8ff}
 @media (prefers-reduced-motion:reduce){.stk-f .i,.stk-bar i::after{animation:none}}
+
+.bkn{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(67,132,255,.16),var(--s1) 70%);border:1px solid rgba(67,132,255,.35)}
+.bkn-i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--acs);color:var(--ac);flex:none}.bkn-i .i{width:20px;height:20px}
+.bkn b{font-size:16px}.bkn .sm{color:var(--ink2);margin-top:2px;line-height:1.4}
 </style>
 </head>
 <body>
 <div id="app"><main id="main"></main><button id="mini" data-a="edOpen" hidden></button><nav id="nav"></nav></div>
-<script>const APP_VERSION='1.4';
+<script>const APP_VERSION='1.4.1';
 'use strict';
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -960,6 +964,7 @@ function rotCard(r){return `<div class="next"><div class="row" style="align-item
   ${r.mode==='order'?'<div class="muted xs" style="margin-top:8px">Tap a name to make it next.</div>':''}</div>`;}
 function tWorkout(){
   const r=rotation();let h=`<div class="th"><h1>Workout</h1></div>`;
+  h+=backupNudge(false);
   if(ACT)h+=`<button class="next" data-a="edOpen" style="display:block;width:100%;text-align:left;margin-bottom:14px"><span class="badge g">In progress</span><h3>${esc(ACT.name)}</h3><div class="muted sm">Started ${esc(fT(ACT.start))}. Tap to resume.</div></button>`;
   if(r&&!ACT)h+=rotCard(r);
   if(!r&&!ACT&&S.templates.length)h+=`<button class="card" data-a="rotEdit" style="display:flex;width:100%;align-items:center;gap:12px;text-align:left">${ic('rot')}<span class="grow"><b>Set up a rotation</b><br><span class="muted sm">In order, by weekday, or a repeating cycle with rest days</span></span></button>`;
@@ -1068,7 +1073,7 @@ function tProfile(){
   const ws=S.workouts,wk=weekCounts(12),thisW=wk[wk.length-1].c,avg=wk.slice(0,-1).reduce((a,b)=>a+b.c,0)/11;
   let h=`<div class="th"><h1>Profile</h1><button class="ib" data-a="guide" aria-label="How to use">${ic('info')}</button><button class="ib" data-a="settings" aria-label="Settings">${ic('gear')}</button></div>`;
   h+=meCard();
-  const lb=S.settings.lastBackup;if(ws.length>=5&&(!lb||Date.now()-lb>14*DAY))h+=`<div class="note" style="margin-bottom:14px"><b>Back up your data.</b> Everything lives only on this phone. ${lb?'Last backup '+esc(ago(lb))+'.':'No backup yet.'}<div style="margin-top:10px"><button class="btn sm soft" data-a="expBackup">Export backup</button></div></div>`;
+  h+=backupNudge(true);
   h+=`<div class="stats"><div class="stat"><b>${ws.length}</b><span>Workouts</span></div><div class="stat"><b>${thisW}</b><span>This week</span></div><div class="stat"><b>${fN(avg,1)}</b><span>Avg per week</span></div></div>`;
   h+=streakCard()+achCardHTML();
   const mx=Math.max(1,...wk.map(x=>x.c));
@@ -2008,6 +2013,7 @@ const CHANGES=[{v:'1.3',items:[
   'Optional: enter weight by tapping the plates on one side (Settings, Workout).',
   'Bar weights and plates can be changed right from the Workout tab.']},
   {v:'1.3.1',items:['Progress photos look the part: a clearer how-to and bolder date and measurement labels.','Save a progress photo to your phone, as is or with the date and measurements on it.']},
+  {v:'1.4.1',items:['A gentle backup reminder on the Workout tab when it has been two weeks since your last backup. Back up in one tap, or tap Later.']},
   {v:'1.4',items:['A livelier streak card on Profile: streak level, your best ever, and how close the next badge is.','Achievements: over 60 shiny badges for workouts, streaks, PRs, big lifts, mile times, photos and more. Tap Achievements on Profile.','New badges pop up with confetti when you earn them.']},
   {v:'1.3.3',items:['Progress photo categories: Front, Back, Side, Arms, Chest, Shoulders, Abs, Legs, Glutes, or make your own. Filter your photos by category.','Add photo now sits next to Save all.']},
   {v:'1.3.2',items:['Swipe left and right between progress photos.','The calendar shows a camera on days you took progress photos. Tap it to open the photo.','Save all progress photos at once.','Choose Type it or By plates for weights right on the Workout tab, with a quick how-to.']}];
@@ -2127,6 +2133,13 @@ A.achOpen=()=>{achCheck();const A=achList();const groups=[...new Set(A.map(a=>a.
       <div class="muted sm">${a.got?`Unlocked ${esc(fMed(S.ach[a.id]))}`:a.cur!=null&&a.k!=='mile'?`You're at ${a.k==='vol'?fK(a.cur)+' lb':fN(a.cur,0)}. Keep going.`:'Keep going.'}</div></div>`);
     if(a.got)confetti();});};
 
+/* ----- gentle backup reminder: Workout tab card after 2 weeks without a backup (Later hides it for a week); Profile always shows it while due ----- */
+function backupDue(){const st=S.settings,lb=st.lastBackup;const has=S.workouts.length>=3||(S.photos||[]).length>0;return has&&(!lb||Date.now()-lb>14*DAY);}
+function backupNudge(always){if(!backupDue())return '';if(!always&&S.settings.bkSnooze&&Date.now()<S.settings.bkSnooze)return '';const lb=S.settings.lastBackup;
+  return `<div class="bkn"><span class="bkn-i">${ic('dl')}</span><div class="grow"><b>Time for a backup</b><div class="sm">${lb?'Last backup '+esc(ago(lb))+'.':'No backup yet.'} Your workouts, photos and badges live only on this phone. A backup file keeps them safe if the phone is lost or replaced.${IOS&&!NATIVE?' Deleting the Home Screen icon also erases the app\'s data.':''}</div>
+   <div class="row" style="margin-top:10px"><button class="btn sm pri" data-a="expBackup">Back up now</button>${always?'':'<button class="btn sm ghost" data-a="bkLater">Later</button>'}</div></div></div>`;}
+A.bkLater=()=>{S.settings.bkSnooze=Date.now()+7*DAY;save();render();toast("I'll remind you next week");};
+
 /* ---------- how-to guide, first-visit tips, iPhone install note ---------- */
 /* One list feeds both the guide page (Profile > ? or Settings > How to use) and the tip
    that shows the first time each screen opens. Keep it in step with new features. */
@@ -2135,7 +2148,7 @@ const GUIDE=[
     'Everything stays on this phone. No account, no ads, no internet needed.',
     'Coming from another app? Export your workout history as a CSV there, then tap Import CSV on the Profile card here.',
     'Make a template for each workout you do, then set up a rotation so the Workout tab always shows what is next.',
-    'Export a backup now and then (Profile, Settings, Export backup). It is the only copy of your data outside this phone.',
+    'Export a backup now and then (Profile, Settings, Export backup). It is the only copy of your data outside this phone. If it has been two weeks, a reminder shows on the Workout tab.',
     'Each screen explains itself the first time you open it. To see those tips again, go to Profile, Settings, Show tips again.']},
   {k:'workout',t:'Workout tab',b:[
     'Next up shows the next template in your rotation. Tap Start to begin it, or Skip to move to the one after.',
