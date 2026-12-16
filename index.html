@@ -410,14 +410,14 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 .phg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ph{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--s2);border:0;padding:0}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;font-size:12px;font-weight:700;padding:14px 6px 5px}
+.ph span{position:absolute;left:6px;bottom:6px;background:var(--ac);color:#fff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px}
 .ph-prev{width:100%;max-height:50vh;object-fit:contain;border-radius:12px;background:#000}
 .phv{position:relative;border-radius:14px;overflow:hidden;background:#000}
 .phv img{width:100%;display:block}
-.phv-d{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-weight:700;font-size:14px;padding:5px 10px;border-radius:10px}
-.phv-m{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:grid;gap:6px;max-height:90%;overflow:auto}
-.phv-m div{background:rgba(0,0,0,.62);color:#fff;border-radius:10px;padding:5px 9px;text-align:right}
-.phv-m small{display:block;font-size:11px;opacity:.8}.phv-m b{font-size:14px}
+.phv-d{position:absolute;left:10px;top:10px;background:var(--ac);color:#fff;font-weight:800;font-size:16px;padding:7px 14px 7px 10px;border-radius:999px;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.4)}.phv-d .i{width:16px;height:16px}
+.phv-m{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:grid;gap:0;max-height:90%;overflow:auto;background:rgba(17,19,22,.84);border-left:4px solid var(--ac);border-radius:14px;padding:6px 0;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.phv-m div{padding:6px 14px;text-align:right}.phv-m div+div{border-top:1px solid var(--line)}
+.phv-m small{display:block;font-size:12px;color:var(--ink2);font-weight:600}.phv-m b{font-size:19px;color:var(--ink);font-weight:800}
 .sug .li{border-left:3px solid var(--ac)}
 .pcell{color:var(--ink)}.pcell.ph{color:var(--ink3);font-weight:600}
 .plset{font-size:12px;color:var(--ink2);font-weight:600;text-align:right;padding:0 10px 4px}
@@ -425,11 +425,18 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 .pp{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .pp-c{width:58px;height:58px;border-radius:50%;padding:0;display:grid;place-items:center;text-shadow:0 1px 2px rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.25);font-weight:800;font-size:15px;box-shadow:inset 0 0 0 7px rgba(0,0,0,.18)}
 .pp-c:active{transform:scale(.92)}
+
+.phcard h3{font-size:19px;margin-bottom:12px}
+.pht{display:grid;gap:10px}
+.pht-i{display:flex;align-items:center;gap:12px;background:var(--s2);border-radius:14px;padding:10px 12px}
+.pht-n{width:38px;height:38px;border-radius:50%;background:var(--acs);color:var(--ac);display:grid;place-items:center;flex:none}.pht-n .i{width:20px;height:20px}
+.pht-i b{display:block;font-size:15px}.pht-i small{display:block;color:var(--ink2);font-size:13px;line-height:1.35}
+.pht-note{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(67,132,255,.2),rgba(45,181,106,.18));font-weight:700;font-size:14px;line-height:1.4}.pht-note .i{color:#f39c38;flex:none;width:20px;height:20px}
 </style>
 </head>
 <body>
 <div id="app"><main id="main"></main><button id="mini" data-a="edOpen" hidden></button><nav id="nav"></nav></div>
-<script>const APP_VERSION='1.3';
+<script>const APP_VERSION='1.3.1';
 'use strict';
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -1855,25 +1862,27 @@ A.meEdit=()=>{const me={...(S.settings.me||{})};const body=()=>`<div style="text
     if(t.id==='meok'){me.name=$('#men',el).value.trim();S.settings.me=me;save();popOv();render();}});};
 
 /* ----- progress photos: pictures live in their own storage keys, the list (date, id) in S.photos ----- */
-const PH_TIPS=['Same spot, same light, same distance every time. A mirror or a phone propped at chest height works.','Same time of day. Mornings before eating give the most even results.','Take front, side and back. Relaxed and flexed if you like.','Wear the same thing each time so changes are easy to see.','Every week or two is plenty. Progress is easier to see over months.'];
+const PH_TIPS=[['ruler','Same spot, same distance','Same light every time. A mirror or a phone propped at chest height works.'],['clock','Same time of day','Mornings before eating give the most even results.'],['rot','Front, side and back','Relaxed and flexed if you like.'],['user','Same outfit','Changes are easier to spot.'],['cal','Every week or two','Progress shows best over months.']];
+const PH_NOTE='Do it however you like. Just keep every photo about the same so you see real progress.';
+const phTipsHTML=()=>`<div class="pht">${PH_TIPS.map(([i,t,s],n)=>`<div class="pht-i"><span class="pht-n">${ic(i)}</span><span class="t"><b>${esc(t)}</b><small>${esc(s)}</small></span></div>`).join('')}</div><div class="pht-note">${ic('fire')}<span>${esc(PH_NOTE)}</span></div>`;
 async function phGet(id){return await DB.get('ph:'+id);}
 function measAt(t){const out=[];for(const [k,l] of MEAS){const a=(S.measures[k]||[]).filter(e=>e.t<=sod(t)+DAY-1);if(!a.length)continue;const e=a.reduce((x,y)=>y.t>x.t?y:x);out.push([l.replace(' (daily total)','').replace(' percentage',''),mFmt(mConv(e,k),k)]);}return out;}
 function photosHTML(){const P=(S.photos||[]).slice().sort((a,b)=>b.t-a.t);
   return `<h2 class="sec">Progress photos<span class="sp"></span><button class="ib ac" data-a="phAdd" aria-label="Add photo">${ic('plus')}</button></h2>
-   ${P.length?`<div class="phg">${P.map(p=>`<button class="ph" data-a="phView" data-id="${p.id}"><img data-ph="${p.id}" alt=""><span>${esc(fShort(p.t))}</span></button>`).join('')}</div>`:`<div class="card"><b>How to take progress photos</b>${ulH(PH_TIPS)}<div class="muted sm">Do it however you like. Just keep every photo about the same so you see real progress.</div><button class="btn soft block" style="margin-top:12px" data-a="phAdd">${ic('plus')}Add your first photo</button></div>`}
+   ${P.length?`<div class="phg">${P.map(p=>`<button class="ph" data-a="phView" data-id="${p.id}"><img data-ph="${p.id}" alt=""><span>${esc(fShort(p.t))}</span></button>`).join('')}</div>`:`<div class="card phcard"><h3>How to take progress photos</h3>${phTipsHTML()}<button class="btn pri block" style="margin-top:14px" data-a="phAdd">${ic('plus')}Add your first photo</button></div>`}
    ${P.length?`<button class="btn block" style="margin-top:10px" data-a="phTips">How to take progress photos</button>`:''}`;}
 function fillPhotos(root=document){for(const im of $$('img[data-ph]',root)){if(im.src)continue;phGet(im.dataset.ph).then(d=>{if(d)im.src=d;});}}
-A.phTips=()=>sheet('Progress photos',`${ulH(PH_TIPS)}<div class="muted sm">Do it however you like. Just keep every photo about the same so you see real progress.</div>`);
+A.phTips=()=>sheet('How to take progress photos',phTipsHTML());
 A.phAdd=async()=>{const f=await pickImage();if(!f)return;const d=await shrinkImg(f,1280,.8);if(!d){toast('Could not read that picture');return;}
   const t0=f.lastModified&&Math.abs(f.lastModified-Date.now())<400*DAY?f.lastModified:Date.now();
   const r=sheet('Add progress photo',`<img src="${d}" class="ph-prev" alt=""><label class="fld" style="margin-top:12px"><span>Date</span><input class="inp" type="date" id="phd" value="${localD(t0)}"></label>`,`<button class="btn" data-a="back">Cancel</button><button class="btn pri" id="phok">Save</button>`);
   $('#phok',r.el).onclick=async()=>{const t=parseLocal($('#phd',r.el).value)||Date.now();const id=uid();await DB.set('ph:'+id,d);S.photos=[...(S.photos||[]),{id,t:sod(t)+12*3600e3}];save();popOv();render();toast('Photo saved');};};
 A.phView=async el=>{let P=(S.photos||[]).slice().sort((a,b)=>a.t-b.t);let i=P.findIndex(p=>p.id===el.dataset.id);if(i<0)return;
   const build=async()=>{const p=P[i];const d=await phGet(p.id);const m=measAt(p.t);
-    return `<div class="phv"><img src="${d||''}" alt=""><div class="phv-d">${esc(fMed(p.t))}</div>${m.length?`<div class="phv-m">${m.map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''}</div>
-     <div class="row" style="margin-top:12px"><button class="btn" id="phprev" ${i?'':'disabled'}>Older</button><button class="btn" id="phnext" ${i<P.length-1?'':'disabled'}>Newer</button><span class="grow"></span><button class="btn dsoft" id="phdel">Delete</button></div>`;};
+    return `<div class="phv"><img src="${d||''}" alt=""><div class="phv-d">${ic('cal')}<span>${esc(fMed(p.t))}</span></div>${m.length?`<div class="phv-m">${m.map(([l,v])=>`<div><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''}</div>
+     <div class="row" style="margin-top:12px"><button class="btn" id="phprev" ${i?'':'disabled'}>Older</button><button class="btn" id="phnext" ${i<P.length-1?'':'disabled'}>Newer</button><span class="grow"></span><button class="btn soft" id="phsave">${ic('dl')}Save</button><button class="btn dsoft" id="phdel">Delete</button></div>`;};
   const r=page('Progress photo',await build());const el2=r.el;const re=async()=>{$('.pg-b .wrap',el2).innerHTML=await build();};
-  el2.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='phprev'&&i>0){i--;re();}if(t.id==='phnext'&&i<P.length-1){i++;re();}
+  el2.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='phprev'&&i>0){i--;re();}if(t.id==='phnext'&&i<P.length-1){i++;re();}if(t.id==='phsave')phSave(P[i]);
     if(t.id==='phdel'&&await ask('Delete this photo? It is removed from this phone.',{ok:'Delete',danger:1})){const id=P[i].id;S.photos=(S.photos||[]).filter(p=>p.id!==id);DB.set('ph:'+id,null);save();popOv();render();}});};
 async function photosForBackup(){const out=[];for(const p of S.photos||[]){const d=await phGet(p.id);if(d)out.push({...p,img:d});}return out;}
 
@@ -1920,7 +1929,8 @@ const CHANGES=[{v:'1.3',items:[
   'Faded numbers in later sets follow the numbers you just entered.',
   'Profile card with your name and photo, plus Import CSV right there.',
   'Optional: enter weight by tapping the plates on one side (Settings, Workout).',
-  'Bar weights and plates can be changed right from the Workout tab.']}];
+  'Bar weights and plates can be changed right from the Workout tab.']},
+  {v:'1.3.1',items:['Progress photos look the part: a clearer how-to and bolder date and measurement labels.','Save a progress photo to your phone, as is or with the date and measurements on it.']}];
 function whatsNewHTML(since){const list=CHANGES.filter(c=>!since||verGt(c.v,since));return list.map(c=>`<div class="sec-t">Version ${esc(c.v)}</div>${ulH(c.items)}`).join('');}
 function verGt(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0;}return false;}
 function maybeWhatsNew(){let seen=null;try{seen=localStorage.getItem('bd_seen_ver');}catch(e){}
@@ -1936,6 +1946,26 @@ A.barsEdit=()=>{const st=S.settings;const body=()=>`<div class="lbl" style="marg
   const r=sheet('Bar weights and plates',body(),`<button class="btn pri" data-a="back">Done</button>`,{onClose:()=>{refresh();if(ED)renderEd();}});
   r.el.addEventListener('input',e=>{const t=e.target;if(!t.dataset.bar)return;const v=num(t.value);if(v!=null){st.bars[t.dataset.bar][t.dataset.bu]=v;save();}});
   r.el.addEventListener('click',e=>{const t=e.target.closest('[data-bpl]');if(!t)return;const u=t.dataset.bpl,k=String(parseFloat(t.dataset.bpv));st.plates[u][k]=!st.plates[u][k];save();t.classList.toggle('on');});};
+
+/* ----- save a progress photo to the phone: as is, or with the date and measurements drawn on in the app's colors ----- */
+async function phSave(p){const d=await phGet(p.id);if(!d)return;const m=measAt(p.t);
+  const k=await choose('Save photo',[{l:'With date and measurements',s:'Ready to share',ic:'ruler',v:'card'},{l:'Photo only',ic:'dl',v:'raw'}]);if(k==null)return;
+  const name=`progress-${localD(p.t)}${k==='card'?'-stats':''}.jpg`;const out=k==='card'?await phCard(d,p.t,m):d;saveImage(name,out);}
+function phCard(src,t,m){return new Promise(res=>{const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight,u=Math.max(W,H)/100;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(im,0,0);
+    const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();};
+    const F='-apple-system,system-ui,Segoe UI,Roboto,sans-serif';x.textBaseline='middle';
+    x.font=`800 ${3.4*u}px ${F}`;const ds=new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});const dw=x.measureText(ds).width+5*u;rr(2.5*u,2.5*u,dw,6.4*u,3.2*u);x.fillStyle='#4384ff';x.fill();x.fillStyle='#fff';x.fillText(ds,5*u,5.7*u);
+    if(m.length){x.font=`600 ${2*u}px ${F}`;const lw=Math.max(...m.map(([l])=>x.measureText(l).width));x.font=`800 ${3*u}px ${F}`;const vw=Math.max(...m.map(([,v])=>x.measureText(v).width));
+      const bw=Math.max(lw,vw)+5*u,rh=6.6*u,bh=m.length*rh+2*u,bx=W-bw-2.5*u,by=Math.max(2.5*u,(H-bh)/2);rr(bx,by,bw,bh,2.4*u);x.fillStyle='rgba(17,19,22,.82)';x.fill();
+      x.fillStyle='#4384ff';rr(bx,by,1*u,bh,.5*u);x.fill();x.textAlign='right';
+      m.forEach(([l,v],j)=>{const y=by+1*u+j*rh;x.fillStyle='#a3adb7';x.font=`600 ${2*u}px ${F}`;x.fillText(l,bx+bw-2*u,y+2*u);x.fillStyle='#eef1f4';x.font=`800 ${3*u}px ${F}`;x.fillText(v,bx+bw-2*u,y+4.7*u);});x.textAlign='left';}
+    x.font=`800 ${2.2*u}px ${F}`;x.fillStyle='rgba(255,255,255,.75)';x.textAlign='right';x.fillText('BUILT DIFFERENT',W-2.5*u,H-3*u);
+    res(c.toDataURL('image/jpeg',.9));};im.onerror=()=>res(src);im.src=src;});}
+function saveImage(name,dataUrl){
+  if(NATIVE&&NATIVE.saveImage){try{const ok=NATIVE.saveImage(name,dataUrl);toast(ok?'Saved to Pictures/Built Different':'Could not save the photo');return;}catch(e){}}
+  const b64=dataUrl.split(',')[1],bin=atob(b64),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);const blob=new Blob([a],{type:'image/jpeg'});
+  if(IOS&&navigator.canShare){try{const f=new File([blob],name,{type:'image/jpeg'});if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return;}}catch(e){}}
+  const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove();},2000);toast('Photo saved to your Downloads');}
 
 /* ---------- how-to guide, first-visit tips, iPhone install note ---------- */
 /* One list feeds both the guide page (Profile > ? or Settings > How to use) and the tip
@@ -1995,7 +2025,7 @@ const GUIDE=[
   {k:'measure',t:'Measure tab',b:[
     'Track body weight, body fat, daily protein and body-part sizes.',
     'Tap one to add an entry, see its chart, or set a goal line.',
-    'Progress photos: tap + to add one from your camera or gallery. Each photo shows its date and your latest measurements from that day or before. Photos stay on this phone and go into backups.']},
+    'Progress photos: tap + to add one from your camera or gallery. Each photo shows its date and your latest measurements from that day or before. Open a photo and tap Save to keep a copy, as is or with the date and measurements drawn on. Photos stay on this phone and go into backups.']},
   {k:'mitem',t:'Measurements',b:[
     'Add entry saves today\'s value (change the date if needed).',
     'Set a goal to draw a goal line on the chart.',
