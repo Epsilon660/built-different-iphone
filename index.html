@@ -376,11 +376,22 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 .srt .t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .srt.sorting{z-index:5;transition:none;box-shadow:var(--sh);border-radius:12px;background:var(--s2)}
 .hdl{touch-action:none;color:var(--ink3);cursor:grab}
+/* install note, guide, tips */
+.inst{display:block;width:100%;text-align:left;background:var(--bads);border:1.5px solid var(--bad);color:var(--bad);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.4}
+.inst b{color:var(--bad)}
+.inst .gl li{color:var(--bad)}
+.inst .xs{margin-top:6px;opacity:.9}
+.inst.one{display:flex;align-items:center;gap:10px;font:inherit;font-size:14px;cursor:pointer}
+.inst.one svg{flex:none}
+.gl{margin:8px 0 4px;padding-left:20px}
+.gl li{margin:0 0 7px;font-size:14px;line-height:1.45;color:var(--ink2)}
+.guide .card h3{margin-bottom:2px}
+.tip .gl li{color:var(--ink)}
 </style>
 </head>
 <body>
 <div id="app"><main id="main"></main><button id="mini" data-a="edOpen" hidden></button><nav id="nav"></nav></div>
-<script>const APP_VERSION='1.1.1';
+<script>const APP_VERSION='1.2';
 'use strict';
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -814,8 +825,8 @@ function makeSortable(root,onMove){let S2=null,P=null;
 const TABS=[['profile','Profile','user'],['history','History','clock'],['workout','Workout','plus'],['exercises','Exercises','dumb'],['measure','Measure','ruler']];
 let TAB='workout';
 function renderNav(){$('#nav').innerHTML=TABS.map(([k,l,i])=>`<button data-a="tab" data-t="${k}" class="${TAB===k?'on':''}" aria-label="${l}">${ic(i)}<span>${l}</span></button>`).join('');}
-A.tab=el=>{TAB=el.dataset.t;renderNav();render();$('#main').scrollTop=0;};
-function render(){const m=$('#main');const st=m.scrollTop;m.innerHTML=`<div class="wrap">${({profile:tProfile,history:tHistory,workout:tWorkout,exercises:tExercises,measure:tMeasure})[TAB]()}</div>`;m.scrollTop=st;drawCharts(m);updMini();}
+A.tab=el=>{TAB=el.dataset.t;renderNav();render();$('#main').scrollTop=0;tipSoon(TAB);};
+function render(){const m=$('#main');const st=m.scrollTop;m.innerHTML=`<div class="wrap">${installNote(TAB==='workout')}${({profile:tProfile,history:tHistory,workout:tWorkout,exercises:tExercises,measure:tMeasure})[TAB]()}</div>`;m.scrollTop=st;drawCharts(m);updMini();}
 function refresh(){render();for(const o of OV)if(o.render)o.render();}
 
 /* ----- Workout tab ----- */
@@ -852,7 +863,6 @@ function rotCard(r){return `<div class="next"><div class="row" style="align-item
   ${r.mode==='order'?'<div class="muted xs" style="margin-top:8px">Tap a name to make it next.</div>':''}</div>`;}
 function tWorkout(){
   const r=rotation();let h=`<div class="th"><h1>Workout</h1></div>`;
-  if(IOS&&!STANDALONE&&!NATIVE&&!/claude|anthropic/.test(location.hostname)&&!lsGet('bd_ios_hint'))h+=`<div class="note" style="margin-bottom:14px"><b>Add to your Home Screen.</b> Tap the Share button, then Add to Home Screen. It then opens full screen, works offline, and iPhone keeps your data (Safari can delete data for sites you don't open for a week).<div style="margin-top:10px"><button class="btn sm" data-a="iosHint">Got it</button></div></div>`;
   if(ACT)h+=`<button class="next" data-a="edOpen" style="display:block;width:100%;text-align:left;margin-bottom:14px"><span class="badge g">In progress</span><h3>${esc(ACT.name)}</h3><div class="muted sm">Started ${esc(fT(ACT.start))}. Tap to resume.</div></button>`;
   if(r&&!ACT)h+=rotCard(r);
   if(!r&&!ACT&&S.templates.length)h+=`<button class="card" data-a="rotEdit" style="display:flex;width:100%;align-items:center;gap:12px;text-align:left">${ic('rot')}<span class="grow"><b>Set up a rotation</b><br><span class="muted sm">In order, by weekday, or a repeating cycle with rest days</span></span></button>`;
@@ -867,7 +877,7 @@ const shortName=n=>shortTpl(n);
 A.rotSkip=()=>{const r=rotation();if(!r||r.mode!=='order')return;S.settings.rotSkip={id:r.ids[(r.ni+1)%r.ids.length],at:Date.now()};save();render();toast('Skipped to '+tplById(S.settings.rotSkip.id).name);};
 A.rotNext=el=>{const id=el.dataset.id;if(!tplById(id))return;S.settings.rotSkip={id,at:Date.now()};save();render();};
 A.rotEdit=()=>rotEditor();
-function rotEditor(){const st=S.settings;let mode=st.rotMode||'order';
+function rotEditor(){tipSoon('rotation');const st=S.settings;let mode=st.rotMode||'order';
   let order=st.rot.filter(id=>tplById(id));const week={...(st.rotWeek||{})};let cyc=((st.rotCycle||{}).list||[]).filter(x=>x==='rest'||tplById(x));let cstart=(st.rotCycle||{}).start||sod(Date.now());
   const tOpts=(sel,withRest)=>`${withRest?`<option value="" ${!sel?'selected':''}>Rest day</option>`:''}${S.templates.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.name)}</option>`).join('')}`;
   const listRows=(arr,kind)=>arr.length?`<div class="list srt-list">${arr.map((x,i)=>`<div class="li srt" data-si="${i}" data-kind="${kind}"><span class="t"><b>${i+1}. ${x==='rest'?'Rest day':esc(tplById(x).name)}</b></span><button class="ib" data-rm="${kind}:${i}" aria-label="Remove">${ic('x')}</button><span class="ib hdl" data-h="1" aria-label="Drag to reorder">${ic('menu')}</span></div>`).join('')}</div><div class="muted xs" style="margin-top:6px">Drag the handle, or hold a row, to reorder.</div>`:'';
@@ -955,7 +965,7 @@ function runPts(){const du=S.settings.dunit==='km'?'km':'mi';const pts=[];
 function pinsList(){if(S.settings.pins)return S.settings.pins;const R=records().ex;return ['x-bench-press-barbell','x-squat-barbell','x-deadlift-barbell'].filter(id=>R[id]).map(id=>({ex:id,m:'e1'}));}
 function tProfile(){
   const ws=S.workouts,wk=weekCounts(12),thisW=wk[wk.length-1].c,avg=wk.slice(0,-1).reduce((a,b)=>a+b.c,0)/11;
-  let h=`<div class="th"><h1>Profile</h1><button class="ib" data-a="settings" aria-label="Settings">${ic('gear')}</button></div>`;
+  let h=`<div class="th"><h1>Profile</h1><button class="ib" data-a="guide" aria-label="How to use">${ic('info')}</button><button class="ib" data-a="settings" aria-label="Settings">${ic('gear')}</button></div>`;
   const lb=S.settings.lastBackup;if(ws.length>=5&&(!lb||Date.now()-lb>14*DAY))h+=`<div class="note" style="margin-bottom:14px"><b>Back up your data.</b> Everything lives only on this phone. ${lb?'Last backup '+esc(ago(lb))+'.':'No backup yet.'}<div style="margin-top:10px"><button class="btn sm soft" data-a="expBackup">Export backup</button></div></div>`;
   h+=`<div class="stats"><div class="stat"><b>${ws.length}</b><span>Workouts</span></div><div class="stat"><b>${thisW}</b><span>This week</span></div><div class="stat"><b>${fN(avg,1)}</b><span>Avg per week</span></div></div>`;
   const mx=Math.max(1,...wk.map(x=>x.c));
@@ -999,7 +1009,6 @@ function series(exId,m,since=0){const e=exOf(exId),u=unitOf(e),du=dunitOf(e),pu=
   return pts;}
 
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-A.iosHint=()=>{try{localStorage.setItem('bd_ios_hint','1');}catch(e){}render();};
 
 /* ---------- workout / template editor ---------- */
 let ED=null; // {mode:'active'|'edit'|'template', o, rec, dirty, focus}
@@ -1026,7 +1035,7 @@ function openEditor(mode,o){
   ED={mode,o,dirty:false,focus:null,rec:null};
   const el=mk(`<div class="ov pg ed"></div>`);
   ED.rec=pushOv(el,{onBack:edBack,onClose:()=>{if(DR){clearTimeout(DR.tm);DR=null;holdBlock(false);}if(ED&&ED.rec&&ED.rec.el===el){ED.rec=null;}updMini();render();wake();}});
-  renderEd();updMini();wake();
+  renderEd();updMini();wake();if(mode==='active')tipSoon('live');else if(mode==='template')tipSoon('template');
 }
 function edBack(){if(DR&&DR.on){A.drDone();return;}if(ED.mode==='active')popOv();else A.edCancel();}
 const edEl=()=>ED&&ED.rec?ED.rec.el:null;
@@ -1315,7 +1324,8 @@ const PCOL={kg:{50:'#2b2b2b',25:'#d63c3c',20:'#2f6be0',15:'#e8b923',10:'#2f9e57'
 function plateViz(per,u){const max=u==='kg'?25:45;
   return `<div class="pv" aria-hidden="true"><div class="pv-bar"></div><div class="pv-col"></div>${per.map(p=>{const h=Math.round(40+100*Math.min(1,Math.sqrt(p/max)));const w=p>=(u==='kg'?10:25)?22:p>=(u==='kg'?2.5:5)?16:12;const c=PCOL[u][p]||'#8a949e';const light=['#eceff1','#e8b923','#cfd4d9','#9aa3ad'].includes(c);
     return `<div class="pv-p" style="height:${h}px;width:${w}px;background:${c};color:${light?'#111':'#fff'};font-size:${w<20?10:12}px">${h>60&&w>=16?fN(p,2):''}</div>`;}).join('')}<div class="pv-sl"></div></div>`;}
-function plateSheet({w=0,u=S.settings.unit,bar='oly',it=null}={}){
+function plateSheet(o){tipSoon('tools');return plateSheet0(o);}
+function plateSheet0({w=0,u=S.settings.unit,bar='oly',it=null}={}){
   let st={w,u,bar};
   const body=()=>{const r=calcPlates(st.w||0,st.u,st.bar);const bw=barW(st.bar,st.u);
     return `<label class="fld"><span>Total weight (${st.u})</span><input class="inp" id="plw" inputmode="decimal" value="${nv(st.w)}" style="font-size:22px;font-weight:700"></label>
@@ -1370,7 +1380,7 @@ function restPicker(title,cur,cb,note,allowStart){const opts=[0,30,45,60,75,90,1
     if(e.target.closest('#rpok')){const c=parseDur($('#rpc',el).value);if(c)v=c;cb(v);popOv();}});}
 
 /* ---------- 1RM calculator ---------- */
-A.ormTool=()=>{const u=S.settings.unit;
+A.ormTool=()=>{tipSoon('tools');const u=S.settings.unit;
   const r0=sheet('1RM calculator',`<div class="g2"><label class="fld"><span>Weight (${u})</span><input class="inp" id="ow" inputmode="decimal" value="${u==='kg'?100:225}"></label><label class="fld"><span>Reps</span><input class="inp" id="or" inputmode="numeric" value="5"></label></div><div id="oo"></div>`);
   const el=r0.el;const upd=()=>{const w=num($('#ow',el).value),r=num($('#or',el).value);if(!w||!r){$('#oo',el).innerHTML='';return;}
     const ep=e1(w,r),br=r<37?w*36/(37-r):null;const one=br?(ep+br)/2:ep;
@@ -1428,7 +1438,7 @@ function editEx(e,name=''){return new Promise(res=>{let done=false;const fin=v=>
 });}
 
 /* ---------- exercise detail ---------- */
-function openEx(id){let tab='hist',m=null,rg='1y';
+function openEx(id){tipSoon('exercise');let tab='hist',m=null,rg='1y';
   const build=()=>{const e=exOf(id);const R=records().ex[id];const ms=metricsFor(e);if(!m||!ms.find(x=>x.k===m))m=ms[0].k;const M=ms.find(x=>x.k===m);
     let b=`<div class="muted sm" style="margin-bottom:12px">${esc(e.part)} · ${esc(EQ[e.eq]||'')} · ${esc(TYPES[e.type])}${barOf(e)?' · '+esc(S.settings.bars[barOf(e)].n):''}</div>${e.notes?`<div class="note" style="margin-bottom:12px">${esc(e.notes)}</div>`:''}
      <div class="seg" style="margin-bottom:14px">${[['hist','History'],['chart','Charts'],['rec','Records']].map(([k,l])=>`<button data-xt="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>`;
@@ -1468,7 +1478,7 @@ function recHTML(e,R){if(!R)return `<div class="card empty"><b>No records yet</b
   return b;}
 
 /* ---------- workout detail ---------- */
-function openW(id){const build=()=>{const w=S.workouts.find(x=>x.id===id);if(!w)return '<div class="empty">Workout deleted.</div>';const prs=records().wpr[w.id]||[];
+function openW(id){tipSoon('wview');const build=()=>{const w=S.workouts.find(x=>x.id===id);if(!w)return '<div class="empty">Workout deleted.</div>';const prs=records().wpr[w.id]||[];
   return `<h1 style="font-size:26px;line-height:1.15">${esc(w.name)}</h1><div class="muted" style="margin:4px 0 12px">${esc(fLong(w.start))}</div>
    <div class="wst" style="margin:0 0 14px"><span>${ic('clock')}${esc(fDurShort(wDur(w)))}</span><span>${ic('weight')}${fN(wVolume(w),0)} ${S.settings.unit}</span><span class="${prs.length?'pr':''}">${ic('trophy')}${plural(prs.length,'PR')}</span></div>
    ${w.notes?`<div class="note" style="margin-bottom:12px">${esc(w.notes)}</div>`:''}
@@ -1496,7 +1506,7 @@ A.calendar=()=>{const ws=wDesc();const days={};for(const w of ws){const k=sod(w.
   el.addEventListener('click',async e=>{const t=e.target.closest('[data-cd]');if(!t)return;const list=days[+t.dataset.cd];if(list.length===1){popOv();openW(list[0].id);}else{const v=await choose(fMed(+t.dataset.cd),list.map(w=>({l:w.name,s:fT(w.start),v:w.id})));if(v){popOv();openW(v);}}});};
 
 /* ---------- measurement detail ---------- */
-function openM(k){const meta=MEAS.find(x=>x[0]===k);const build=()=>{const a=(S.measures[k]||[]).slice().sort((x,y)=>x.t-y.t);const pts=a.map(e=>({x:e.t,y:mConv(e,k)}));const goal=S.settings.goals[k];
+function openM(k){tipSoon('mitem');const meta=MEAS.find(x=>x[0]===k);const build=()=>{const a=(S.measures[k]||[]).slice().sort((x,y)=>x.t-y.t);const pts=a.map(e=>({x:e.t,y:mConv(e,k)}));const goal=S.settings.goals[k];
   return `<div class="card">${lineChart(pts,{fy:v=>mFmt(v,k),goal:goal??null,label:meta[1],h:200,empty:'Add your first entry below'})}</div>
    <div class="g2" style="margin-top:12px"><button class="btn pri" data-madd="1">${ic('plus')}Add entry</button><button class="btn" data-mgoal="1">${goal!=null?'Goal: '+esc(mFmt(goal,k)):'Set a goal'}</button></div>
    ${a.length?`<div class="sec-t">History</div><div class="list">${a.slice().reverse().map((e,i,arr)=>{const p=arr[i+1];const dv=p?mConv(e,k)-mConv(p,k):null;return `<div class="li"><span class="t"><b>${esc(mFmt(mConv(e,k),k))}</b><small>${esc(fMed(e.t))}${dv?` · ${dv>0?'+':''}${fN(dv,1)}`:''}</small></span><button class="ib" data-mdel="${e.id}" aria-label="Delete entry">${ic('trash')}</button></div>`;}).join('')}</div>`:''}`;};
@@ -1529,9 +1539,10 @@ function setHTML(){const s=S.settings;const seg=(id,opts,v)=>`<div class="seg" d
    <button class="li" data-a="impBackup">${ic('ul')}<span class="t"><b>Restore backup</b><small>Replaces what is on this phone</small></span></button>
    <button class="li" data-a="expCSV">${ic('dl')}<span class="t"><b>Export workouts as CSV</b><small>Strong-style columns, opens in any spreadsheet</small></span></button>
    <button class="li bad" data-a="wipe" style="color:var(--bad)">${ic('trash')}<span class="t"><b>Erase all data</b></span></button></div>
+  <div class="sec-t">Help</div><div class="list"><button class="li" data-a="guide">${ic('info')}<span class="t"><b>How to use Built Different</b><small>Every screen and feature, step by step</small></span></button><button class="li" data-a="tipsReset">${ic('note')}<span class="t"><b>Show tips again</b><small>Each screen explains itself again the next time you open it</small></span></button></div>
   <div class="sec-t">About</div><div class="list"><div class="li"><span class="t"><b>Built Different</b><small>Version ${esc(APP_VERSION)} · ${NATIVE?'Android app':IOS?'iPhone':'Web'}</small></span></div></div>
   <div class="muted xs" style="margin:16px 0" id="stinfo">Everything is stored on this device only. No account, no internet needed.${NATIVE?' Uninstalling the app deletes its data, so keep a backup.':''}</div>`;}
-A.settings=()=>{const rec=page('Settings',setHTML(),{render:()=>setPage(rec,'Settings',setHTML())});const el=rec.el;
+A.settings=()=>{tipSoon('settings');const rec=page('Settings',setHTML(),{render:()=>setPage(rec,'Settings',setHTML())});const el=rec.el;
   navigator.storage?.persisted?.().then(p=>{const i=$('#stinfo',el);if(i&&!NATIVE)i.textContent+=p?' Storage is protected from automatic cleanup.':' Tip: install the app to your home screen so Android keeps its storage.';}).catch(()=>{});
   el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const s=S.settings;
     const sg=t.closest('[data-seg]');if(sg){const k=sg.dataset.seg;s[k]=t.dataset.v;if(k==='theme')applyTheme();save();rec.render();render();return;}
@@ -1650,13 +1661,123 @@ async function boot(){
   S=migrate(main);ACT=act||null;dataVer++;
   if(!main)flushMain();
   applyTheme();renderNav();render();
-  if(ACT){if(ACT.rest&&ACT.rest.end<Date.now())ACT.rest=null;openEditor('active',ACT);}
+  if(ACT){if(ACT.rest&&ACT.rest.end<Date.now())ACT.rest=null;openEditor('active',ACT);}else tipSoon(TAB==='workout'&&!S.workouts.length?'start':TAB);
   setInterval(tick,500);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
   if(!NATIVE&&'serviceWorker' in navigator&&window.isSecureContext&&!/claude|anthropic/.test(location.hostname)){
     navigator.serviceWorker.register('sw.js').then(reg=>{reg.addEventListener('updatefound',()=>{const n=reg.installing;if(n)n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)toast('App updated. It will refresh next time you open it.');});});}).catch(()=>{});}
 }
 boot();
+
+/* ---------- how-to guide, first-visit tips, iPhone install note ---------- */
+/* One list feeds both the guide page (Profile > ? or Settings > How to use) and the tip
+   that shows the first time each screen opens. Keep it in step with new features. */
+const GUIDE=[
+  {k:'start',t:'Getting started',b:[
+    'Everything stays on this phone. No account, no ads, no internet needed.',
+    'Coming from Strong? Import your history: in Strong go to Profile, Settings, Export data, then here go to Profile, Settings, Import from Strong.',
+    'Make a template for each workout you do, then set up a rotation so the Workout tab always shows what is next.',
+    'Export a backup now and then (Profile, Settings, Export backup). It is the only copy of your data outside this phone.',
+    'Each screen explains itself the first time you open it. To see those tips again, go to Profile, Settings, Show tips again.']},
+  {k:'workout',t:'Workout tab',b:[
+    'Next up shows the next template in your rotation. Tap Start to begin it, or Skip to move to the one after.',
+    'In an in-order rotation, tap any name on the Next up card to make it next. The pencil changes the rotation.',
+    'Quick start: start an empty workout, log a run, or open the plate and 1RM calculators.',
+    'Templates: tap one to preview it and start. Tap the three dots to edit, duplicate, add it to the rotation or delete it. The + makes a new one.',
+    'A workout in progress stays at the top. Tap it to go back in.']},
+  {k:'live',t:'During a workout',b:[
+    'Previous shows what you did last time. Tap it to copy those numbers into the set. Grey numbers in the boxes are hints.',
+    'Tap the check to finish a set. The rest timer starts and counts down under that set. Tap a timer to change it, swipe it left to delete it.',
+    'Tap the set number to make it a warm-up (W), drop set (D) or failure set (F). Swipe a set left to delete it.',
+    'The three dots on an exercise: notes, sticky note (shows every time), warm-up sets, rest timers, replace, superset, plate calculator, lb or kg, reorder, remove.',
+    'Hold an exercise name to drag it. The timer button at the top starts a rest timer by hand. The down arrow hides the workout while it keeps running. Finish saves it.']},
+  {k:'template',t:'Editing a template',b:[
+    'Name it, then tap Add exercises. Numbers are optional targets. When you train, your last numbers show as hints instead.',
+    'Set types, sticky notes, supersets, rest timers and lb or kg work the same as during a workout.',
+    'Hold an exercise name to drag it. Save when done.']},
+  {k:'rotation',t:'Rotation',b:[
+    'In order: next up is whatever comes after your last workout. Missed days do not matter.',
+    'By weekday: pick a template or rest day for each day of the week.',
+    'Cycle: a list that repeats one slot per calendar day, like Push, Pull, Legs, Rest. Pick which date is day 1.',
+    'Drag the handle, or hold a row, to reorder. Tap the X to remove one.']},
+  {k:'history',t:'History tab',b:[
+    'Every finished workout, newest first, grouped by month, with time, volume and PRs.',
+    'Tap a workout to see every set. From there: edit it (pencil), repeat it, or save it as a template.',
+    'The calendar button at the top shows which days you trained.']},
+  {k:'wview',t:'Workout details',b:[
+    'Trophies mark personal records set in this workout.',
+    'Tap an exercise name to open its history, charts and records.',
+    'The pencil edits the date, length, sets or notes, or deletes the workout. Repeat workout starts it again. Save as template keeps it for later.']},
+  {k:'exercises',t:'Exercises tab',b:[
+    'Search, or tap a body part to filter. The number on the right is how many times you have done it.',
+    'Tap + to add your own exercise.',
+    'Tap an exercise for its history, charts and records.']},
+  {k:'exercise',t:'Exercise page',b:[
+    'History lists every session. Charts shows progress (pick a range and a measure). Records shows your bests.',
+    'Pin this chart to your profile puts it on the Profile dashboard.',
+    'Use the edit button to rename it or change its body part, equipment, type, bar and default rest.']},
+  {k:'measure',t:'Measure tab',b:[
+    'Track body weight, body fat, daily protein and body-part sizes.',
+    'Tap one to add an entry, see its chart, or set a goal line.']},
+  {k:'mitem',t:'Measurements',b:[
+    'Add entry saves today\'s value (change the date if needed).',
+    'Set a goal to draw a goal line on the chart.',
+    'History shows each entry and the change from the one before. Tap the trash can to delete one.']},
+  {k:'profile',t:'Profile tab',b:[
+    'Totals, workouts per week for the last 12 weeks, and your mile or kilometre pace from logged runs. The pencil sets a pace goal.',
+    'Dashboard: tap + to pin a chart for any exercise. The three dots move or remove it.',
+    'The gear opens Settings. The i button opens this guide.']},
+  {k:'settings',t:'Settings',b:[
+    'Units for weight, distance and body measurements. Each exercise can still use its own lb or kg.',
+    'Rest timer: start automatically, sound, vibrate, alerts, and default times for compounds, everything else and warm-ups.',
+    'Keep screen on, rotation type, the bars and plates you own, and light or dark mode.',
+    'Your data: import from Strong, export or restore a backup, export a CSV, or erase everything.']},
+  {k:'tools',t:'Calculators',b:[
+    'Plate calculator: enter a total and it shows the plates per side, using the bars and plates set in Settings.',
+    'Warm-up sets: from an exercise\'s three dots during a workout. It builds warm-ups up to your working weight.',
+    '1RM calculator: enter a weight and reps to estimate your one-rep max and a table of percentages.']}
+];
+const GK=k=>GUIDE.find(g=>g.k===k);
+const INST_IOS=[
+  'Open this page in Safari. Other iPhone browsers cannot install it.',
+  'Tap the Share button (a square with an arrow pointing up). If you do not see it, tap the ... button first.',
+  'Scroll down and tap Add to Home Screen, then Add.',
+  'Open Built Different from your Home Screen and log workouts there. Workouts logged in Safari do not carry over. If you already have some, export a backup here and restore it in the Home Screen app.'];
+const INST_AND=[
+  'Install BuiltDifferent.apk. A new version installs over the old one and keeps your workouts.',
+  'Uninstalling the app deletes its data, so export a backup first.'];
+const needInstall=()=>IOS&&!STANDALONE&&!NATIVE&&!/claude|anthropic/.test(location.hostname);
+const ulH=a=>`<ul class="gl">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+const olH=a=>`<ol class="gl">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+
+/* red install note at the top of every tab while running in Safari: full steps on Workout, one line elsewhere */
+function installNote(full){if(!needInstall())return '';
+  if(!full)return `<button class="inst one" data-a="instSteps">${ic('info')}<span><b>Not installed yet.</b> Tap for how to add it to your Home Screen.</span></button>`;
+  return `<div class="inst" role="note"><b>Add to your Home Screen to use it as an app</b>${olH(INST_IOS)}<div class="xs">Installed, it opens full screen, works offline, and iPhone keeps your data. Safari can delete data for sites you have not opened in a week.</div></div>`;}
+A.instSteps=()=>sheet('Install on iPhone',`<div class="inst">${olH(INST_IOS)}</div>`);
+
+/* guide page */
+function guideHTML(){let h='';
+  if(!NATIVE)h+=`<div class="card"><h3>Install on iPhone</h3>${olH(INST_IOS)}${needInstall()?'':'<div class="muted xs">You are already using the installed app.</div>'}</div>`;
+  else h+=`<div class="card"><h3>Android app</h3>${ulH(INST_AND)}</div>`;
+  for(const g of GUIDE)h+=`<div class="card"><h3>${esc(g.t)}</h3>${ulH(g.b)}</div>`;
+  h+=`<button class="btn soft block" data-a="tipsReset" style="margin:6px 0 16px">Show tips again</button>`;
+  return h;}
+A.guide=()=>page('How to use Built Different',guideHTML(),{cls:'guide'});
+
+/* first-visit tips: shown once per screen, "Don't show tips" turns them all off */
+function tipsState(){try{return JSON.parse(localStorage.getItem('bd_tips')||'{}')||{};}catch(e){return {};}}
+function tipsSave(t){try{localStorage.setItem('bd_tips',JSON.stringify(t));}catch(e){}}
+let tipOpen=false;
+function showTip(k){const g=GK(k);if(!g||tipOpen)return;const t=tipsState();if(t.off||(t.seen||{})[k])return;
+  if(typeof DR!=='undefined'&&DR)return;
+  t.seen={...(t.seen||{}),[k]:1};tipsSave(t);tipOpen=true;
+  const r=sheet(g.t,`<div class="tip">${ulH(g.b)}</div><div class="muted xs" style="margin-top:8px">The full guide is under Profile, then the i button.</div>`,
+    `<button class="btn" id="tipoff">Don't show tips</button><button class="btn pri" id="tipok">Got it</button>`,{cls:'tipsh',onClose:()=>{tipOpen=false;}});
+  $('#tipok',r.el).onclick=()=>popOv();
+  $('#tipoff',r.el).onclick=()=>{const s=tipsState();s.off=1;tipsSave(s);popOv();toast('Tips off. Turn them back on in Settings.');};}
+function tipSoon(k){setTimeout(()=>showTip(k),350);}
+A.tipsReset=()=>{tipsSave({});toast('Tips will show again on each screen.');};
 </script>
 </body>
 </html>
