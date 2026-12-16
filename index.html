@@ -380,7 +380,8 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 </head>
 <body>
 <div id="app"><main id="main"></main><button id="mini" data-a="edOpen" hidden></button><nav id="nav"></nav></div>
-<script>'use strict';
+<script>const APP_VERSION='1.1';
+'use strict';
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1528,6 +1529,7 @@ function setHTML(){const s=S.settings;const seg=(id,opts,v)=>`<div class="seg" d
    <button class="li" data-a="impBackup">${ic('ul')}<span class="t"><b>Restore backup</b><small>Replaces what is on this phone</small></span></button>
    <button class="li" data-a="expCSV">${ic('dl')}<span class="t"><b>Export workouts as CSV</b><small>Strong-style columns, opens in any spreadsheet</small></span></button>
    <button class="li bad" data-a="wipe" style="color:var(--bad)">${ic('trash')}<span class="t"><b>Erase all data</b></span></button></div>
+  <div class="sec-t">About</div><div class="list"><div class="li"><span class="t"><b>Built Different</b><small>Version ${esc(APP_VERSION)} · ${NATIVE?'Android app':IOS?'iPhone':'Web'}</small></span></div></div>
   <div class="muted xs" style="margin:16px 0" id="stinfo">Everything is stored on this device only. No account, no internet needed.${NATIVE?' Uninstalling the app deletes its data, so keep a backup.':''}</div>`;}
 A.settings=()=>{const rec=page('Settings',setHTML(),{render:()=>setPage(rec,'Settings',setHTML())});const el=rec.el;
   navigator.storage?.persisted?.().then(p=>{const i=$('#stinfo',el);if(i&&!NATIVE)i.textContent+=p?' Storage is protected from automatic cleanup.':' Tip: install the app to your home screen so Android keeps its storage.';}).catch(()=>{});
