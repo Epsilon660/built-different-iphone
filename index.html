@@ -15,7 +15,6 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{color-scheme:dark;--bg:#111316;--s1:#1a1d21;--s2:#23272c;--s3:#2e343a;--line:#2a2f35;--ink:#eef1f4;--ink2:#a3adb7;--ink3:#727c86;--ac:#4384ff;--acs:rgba(67,132,255,.16);--aci:#fff;--good:#2db56a;--goods:rgba(45,181,106,.14);--warm:#f39c38;--drop:#a98bff;--fail:#f0544f;--bad:#f0544f;--bads:rgba(240,84,79,.12);--sh:0 12px 34px rgba(0,0,0,.5);--r:14px;--nav:64px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
-:root[data-theme=light]{color-scheme:light;--bg:#f2f3f5;--s1:#fff;--s2:#eceef1;--s3:#dde1e6;--line:#e2e5e9;--ink:#101317;--ink2:#56616c;--ink3:#7f8892;--ac:#1d5cff;--acs:rgba(29,92,255,.1);--good:#1c9a54;--goods:rgba(28,154,84,.12);--warm:#cf730b;--drop:#6f4ff0;--fail:#d83a35;--bad:#d83a35;--bads:rgba(216,58,53,.1);--sh:0 12px 34px rgba(20,30,40,.18)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -338,7 +337,6 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 /* sticky note */
 .stw{margin:2px 0 8px}
 .sticky{display:block;width:100%;text-align:left;background:#5b5631;color:#fff7d6;padding:12px 14px;font-weight:700;font-size:16px;white-space:pre-wrap;border-radius:10px;-webkit-user-select:none;user-select:none}
-:root[data-theme=light] .sticky{background:#f7e9a6;color:#3d3510}
 /* exercise header, supersets */
 .exn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block;text-align:left}
 .exc.ss{box-shadow:inset 4px 0 0 var(--ssc);padding-left:12px;margin-left:-4px}
@@ -391,7 +389,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 </head>
 <body>
 <div id="app"><main id="main"></main><button id="mini" data-a="edOpen" hidden></button><nav id="nav"></nav></div>
-<script>const APP_VERSION='1.2';
+<script>const APP_VERSION='1.2.1';
 'use strict';
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -1532,7 +1530,6 @@ function setHTML(){const s=S.settings;const seg=(id,opts,v)=>`<div class="seg" d
   <div class="sec-t">Rotation</div><div class="list"><button class="li" data-a="rotEdit">${ic('rot')}<span class="t"><b>${({order:'In order',week:'By weekday',cycle:'Repeating cycle'})[s.rotMode||'order']}</b><small>Change the type, order, days or rest days</small></span>${ic('back','').replace('class="i "','class="i" style="transform:rotate(180deg)"')}</button></div>
   <div class="sec-t">Plate calculator: bars</div><div class="card">${Object.entries(s.bars).filter(([k])=>k!=='none').map(([k,b])=>`<div class="g3" style="align-items:center;margin-bottom:8px"><span class="sm" style="font-weight:600">${esc(b.n)}</span><input class="inp" data-bar="${k}" data-bu="lb" inputmode="decimal" value="${nv(b.lb)}" aria-label="${esc(b.n)} lb"><input class="inp" data-bar="${k}" data-bu="kg" inputmode="decimal" value="${nv(b.kg)}" aria-label="${esc(b.n)} kg"></div>`).join('')}<div class="muted xs">Left: lb. Right: kg.</div></div>
   <div class="sec-t">Plate calculator: plates you have</div><div class="card">${['lb','kg'].map(u=>`<div class="lbl">${u}</div><div class="chips" style="flex-wrap:wrap;padding-top:6px;margin-bottom:8px">${Object.keys(s.plates[u]).map(parseFloat).sort((a,b)=>b-a).map(p=>`<button class="chip ${s.plates[u][String(p)]?'on':''}" data-pl="${u}" data-pv="${p}">${fN(p,2)}</button>`).join('')}</div>`).join('')}</div>
-  <div class="sec-t">Appearance</div><div class="card">${seg('theme',[['dark','Dark'],['light','Light'],['system','System']],s.theme)}</div>
   <div class="sec-t">Your data</div><div class="list">
    <button class="li" data-a="impStrong">${ic('ul')}<span class="t"><b>Import from Strong</b><small>In Strong: Profile, Settings, Export data. Then pick the CSV here.</small></span></button>
    <button class="li" data-a="expBackup">${ic('dl')}<span class="t"><b>Export backup</b><small>${s.lastBackup?'Last backup '+esc(ago(s.lastBackup)):'Saves everything to one file'}</small></span></button>
@@ -1545,7 +1542,7 @@ function setHTML(){const s=S.settings;const seg=(id,opts,v)=>`<div class="seg" d
 A.settings=()=>{tipSoon('settings');const rec=page('Settings',setHTML(),{render:()=>setPage(rec,'Settings',setHTML())});const el=rec.el;
   navigator.storage?.persisted?.().then(p=>{const i=$('#stinfo',el);if(i&&!NATIVE)i.textContent+=p?' Storage is protected from automatic cleanup.':' Tip: install the app to your home screen so Android keeps its storage.';}).catch(()=>{});
   el.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const s=S.settings;
-    const sg=t.closest('[data-seg]');if(sg){const k=sg.dataset.seg;s[k]=t.dataset.v;if(k==='theme')applyTheme();save();rec.render();render();return;}
+    const sg=t.closest('[data-seg]');if(sg){const k=sg.dataset.seg;s[k]=t.dataset.v;save();rec.render();render();return;}
     if(t.dataset.rp){const k=t.dataset.rp;restPicker('Default rest',s[k],v=>{s[k]=v;save();rec.render();});}
     if(t.dataset.ru){const i=+t.dataset.ru;const r=s.rot.filter(id=>tplById(id));[r[i-1],r[i]]=[r[i],r[i-1]];s.rot=r;save();rec.render();render();}
     if(t.dataset.rx){const r=s.rot.filter(id=>tplById(id));r.splice(+t.dataset.rx,1);s.rot=r;save();rec.render();render();}
@@ -1557,8 +1554,9 @@ A.settings=()=>{tipSoon('settings');const rec=page('Settings',setHTML(),{render:
       if(k==='wake')wake();save();if(k==='notify')syncNativeRest();}
     if(t.id==='rotadd'&&t.value){s.rot=[...s.rot.filter(id=>tplById(id)),t.value];save();rec.render();render();}
     if(t.dataset.bar){const v=num(t.value);if(v!=null){s.bars[t.dataset.bar][t.dataset.bu]=v;save();}}});};
-function applyTheme(){const t=S.settings.theme;const dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';const sb=$('meta[name=apple-mobile-web-app-status-bar-style]');if(sb)sb.content=dark?'black-translucent':'default';if(NATIVE)try{NATIVE.setBars(dark);}catch(e){}const m=$('meta[name=theme-color]');if(m)m.content=dark?'#1a1d21':'#ffffff';}
-try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S&&S.settings.theme==='system')applyTheme();});}catch(e){}
+/* always dark, whatever the phone's setting (user rule for all apps) */
+function applyTheme(){S.settings.theme='dark';const dark=true;document.documentElement.dataset.theme=dark?'dark':'light';const sb=$('meta[name=apple-mobile-web-app-status-bar-style]');if(sb)sb.content=dark?'black-translucent':'default';if(NATIVE)try{NATIVE.setBars(dark);}catch(e){}const m=$('meta[name=theme-color]');if(m)m.content=dark?'#1a1d21':'#ffffff';}
+
 
 /* ---------- files ---------- */
 function download(name,text,type,done){
@@ -1730,7 +1728,7 @@ const GUIDE=[
   {k:'settings',t:'Settings',b:[
     'Units for weight, distance and body measurements. Each exercise can still use its own lb or kg.',
     'Rest timer: start automatically, sound, vibrate, alerts, and default times for compounds, everything else and warm-ups.',
-    'Keep screen on, rotation type, the bars and plates you own, and light or dark mode.',
+    'Keep screen on, rotation type, and the bars and plates you own.',
     'Your data: import from Strong, export or restore a backup, export a CSV, or erase everything.']},
   {k:'tools',t:'Calculators',b:[
     'Plate calculator: enter a total and it shows the plates per side, using the bars and plates set in Settings.',
