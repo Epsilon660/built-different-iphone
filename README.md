@@ -8,12 +8,12 @@ GitHub Pages hosts the app for free. After you open it once, it works with no si
 
 1. In the Files app, tap `built-different-iphone.zip` to unzip it. You get a folder with 8 files.
 2. In Safari, sign in at github.com (a free account works).
-3. Tap **+** (top right), then **New repository**. Name it `built-different`, set it to **Public**, and tap **Create repository**.
+3. Tap **+** (top right), then **New repository**. Name it `built-different-iphone`, set it to **Public**, and tap **Create repository**.
 4. Tap **uploading an existing file**. Tap **choose your files** and select all 8 files from the unzipped folder:
    `index.html`, `sw.js`, `manifest.webmanifest`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `README.md`.
    Then tap **Commit changes**.
 5. In the repository, open **Settings**, then **Pages**. Under **Branch** pick `main` and `/ (root)`, then tap **Save**.
-6. Wait about a minute, then open `https://YOUR-GITHUB-NAME.github.io/built-different/` in **Safari**.
+6. Wait about a minute, then open `https://YOUR-GITHUB-NAME.github.io/built-different-iphone/` in **Safari**.
 7. Tap the **Share** button, then **Add to Home Screen**, then **Add**.
 
 Open it from the new Home Screen icon. From then on it opens full screen like an app and works with no signal.
@@ -36,5 +36,7 @@ Profile > Settings > Export backup opens the Share sheet. Pick **Save to Files**
 - **No vibration.** iPhone doesn't let web apps vibrate. The beep is muted when your iPhone is on silent.
 
 ## Updating later
+
+Never rename the repository. The address would change and the installed app would stay stuck on the old one.
 
 Upload the new `index.html` (and `sw.js` if it changed) to the same GitHub repository. The app picks up the new version the next time you open it with signal. Your data is not touched.
