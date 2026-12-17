@@ -325,6 +325,12 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .swp-fg{position:relative;touch-action:pan-y;transition:transform .18s ease;background:var(--bg)}
 .swp-fg.swiping{transition:none}
 .srow{margin-top:0;background:var(--bg)}
+/* drop sets join the set above: no rest between, one purple-edged block */
+.swp.dp .srow,.swp.dc .srow{box-shadow:inset 3px 0 0 var(--drop);background:linear-gradient(rgba(169,139,255,.08),rgba(169,139,255,.08)),var(--bg)}
+.swp.dp .srow.done,.swp.dc .srow.done{background:linear-gradient(var(--goods),var(--goods)),var(--bg)}
+.swp.dp{border-bottom-left-radius:0;border-bottom-right-radius:0}
+.swp.dc{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+.swp.dc .sno::before{content:'\21B3';font-size:13px;color:var(--drop);margin-right:2px}
 .srow.done{background:linear-gradient(var(--goods),var(--goods)),var(--bg)}
 /* rest time under each set */
 .rdw{margin-top:0;border-radius:8px}
@@ -495,7 +501,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 </head>
 <body>
 <div id="app"><main id="main"></main><button id="mini" data-a="edOpen" hidden></button><nav id="nav"></nav></div>
-<script>const APP_VERSION='1.4.5';
+<script>const APP_VERSION='1.5';
 'use strict';
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -787,7 +793,7 @@ function records(){
         const kg=s.w!=null?toKg(s.w,it.u||'lb'):null;
         if(e.type==='w'||e.type==='bw'){
           if(e.type==='w'&&kg!=null&&s.r){const v=e1(kg,s.r);if(S0.e1==null||v>S0.e1){S0.e1=v;S0.set.e1=[s,it];}const r=Math.min(s.r,30);if(!R.rm[r]||kg>R.rm[r].kg)R.rm[r]={kg,t:w.start,wid:w.id};}
-          if(kg!=null&&(S0.mw==null||kg>S0.mw)){S0.mw=kg;S0.set.mw=[s,it];}
+          if(kg!=null&&s.r>0&&(S0.mw==null||kg>S0.mw)){S0.mw=kg;S0.set.mw=[s,it];}
           if(kg&&s.r){const sv=kg*s.r;if(S0.sv==null||sv>S0.sv){S0.sv=sv;S0.set.sv=[s,it];}S0.tv+=sv;}
           if(s.r&&(S0.reps==null||s.r>S0.reps)){S0.reps=s.r;S0.set.reps=[s,it];}
           R.sets++;
@@ -1205,7 +1211,8 @@ function itemHTML(it,cols){const e=exOf(it.exId),m=ED.mode,nc=m!=='active'?' nc'
     const cell=f=>{const v=s[f];const ph=f==='s'?(h.s?fmtDur(h.s):''):(h[f]!=null?nv(h[f]):'');
       if(f==='w'&&pm)return `<button class="cell pcell ${v==null?'ph':''}" data-a="platePick" data-it="${it.id}" data-set="${s.id}" data-f="w" aria-label="weight">${v!=null?nv(v):esc(ph||'-')}</button>`;
       return `<input class="cell" ${f==='s'?'inputmode="numeric"':f==='r'?'inputmode="numeric"':'inputmode="decimal"'} data-i="setF" data-c="${f==='s'?'setS':''}" data-it="${it.id}" data-set="${s.id}" data-f="${f}" value="${f==='s'?esc(fmtDur(v)):nv(v)}" placeholder="${esc(ph||(f==='s'?'0:00':'-'))}" aria-label="${f}">`;};
-    const row=`<div class="swp"><div class="swp-bg">${ic('trash')}</div><div class="swp-fg sg ${e.type}${nc} srow ${s.done&&m==='active'?'done':''}" data-sw="set" data-it="${it.id}" data-set="${s.id}"><button class="sno ${s.t}" data-a="setType" data-it="${it.id}" data-set="${s.id}">${setLabel(it,s)}</button><button class="prev" data-a="usePrev" data-it="${it.id}" data-set="${s.id}">${esc(pv||'-')}</button>${FIELDS[e.type].map(cell).join('')}${m==='active'?`<button class="chk" data-a="setDone" data-it="${it.id}" data-set="${s.id}" aria-label="Complete set">${ic('check')}</button>`:''}</div></div>`;
+    const si=it.sets.indexOf(s),nx=it.sets[si+1],dj=(s.t==='d'&&si>0?' dc':'')+(nx&&nx.t==='d'?' dp':'');
+    const row=`<div class="swp${dj}"><div class="swp-bg">${ic('trash')}</div><div class="swp-fg sg ${e.type}${nc} srow ${s.done&&m==='active'?'done':''}" data-sw="set" data-it="${it.id}" data-set="${s.id}"><button class="sno ${s.t}" data-a="setType" data-it="${it.id}" data-set="${s.id}">${setLabel(it,s)}</button><button class="prev" data-a="usePrev" data-it="${it.id}" data-set="${s.id}">${esc(pv||'-')}</button>${FIELDS[e.type].map(cell).join('')}${m==='active'?`<button class="chk" data-a="setDone" data-it="${it.id}" data-set="${s.id}" aria-label="Complete set">${ic('check')}</button>`:''}</div></div>`;
     const pl=pm&&s.pl&&s.pl.length?`<div class="plset">${esc(groupPlates(s.pl))} per side</div>`:'';
     const rs=restFor(it,s);let div=pl;
     if(m!=='edit'&&rs>0){const on=live&&live.set===s.id;const left=on?Math.max(0,Math.ceil((live.end-Date.now())/1000)):rs;const pct=on?Math.min(100,(live.end-Date.now())/1000/live.total*100):0;
@@ -1252,13 +1259,13 @@ const SET_INFO={w:'Light sets to get blood flowing and practise the movement bef
 A.setType=async el=>{const it=fit(el.dataset.it);const s=fset(it,el.dataset.set);const hasT=ED.mode!=='edit';const rs=restFor(it,s);
   const items=[{k:'W',cls:'w',l:'Warm up',v:'w',on:s.t==='w',info:SET_INFO.w},{k:'D',cls:'d',l:'Drop set',v:'d',on:s.t==='d',info:SET_INFO.d},{k:'F',cls:'f',l:'Failure',v:'f',on:s.t==='f',info:SET_INFO.f}];
   if(s.t!=='n')items.push({k:'#',l:'Normal set',v:'n'});
-  if(hasT)items.push(rs>0?{ki:'x',l:'Delete timer',v:'rt0'}:{ki:'timer',l:'Add timer',v:'rt'});
+  const nxt=it.sets[it.sets.indexOf(s)+1];if(hasT&&!(nxt&&nxt.t==='d'))items.push(rs>0?{ki:'x',l:'Delete timer',v:'rt0'}:{ki:'timer',l:'Add timer',v:'rt'});
   items.push({ki:'trash',l:'Delete set',v:'x',bad:1});
   const v=await popMenu(el,items);if(v==null)return;
   if(v==='x')it.sets=it.sets.filter(x=>x!==s);
   else if(v==='rt0')s.rt=0;
   else if(v==='rt'){s.rt=null;if(restFor(it,s)<=0)s.rt=S.settings.restA;}
-  else s.t=(v===s.t?'n':v);
+  else{s.t=(v===s.t?'n':v);const pv=it.sets[it.sets.indexOf(s)-1];if(s.t==='d'&&pv&&ACT&&ED.o===ACT&&ACT.rest&&ACT.rest.set===pv.id){ACT.rest=null;clearTimeout(restTO);saveActive();tick();}}
   touch();renderItem(it.id);};
 A.setRest=el=>{const it=fit(el.dataset.it);const s=fset(it,el.dataset.set);if(!s)return;
   restPicker(`Rest after set ${setLabel(it,s)}`,restFor(it,s),sec=>{s.rt=sec;touch();renderItem(it.id);},'Only this set. Use the exercise menu to change all its sets. Swipe a timer left to remove it.');};
@@ -1401,7 +1408,7 @@ A.tplUpd=el=>{const w=S.workouts.find(x=>x.id===el.dataset.w),t=tplById(el.datas
   t.items=w.items.map(it=>({id:uid(),exId:it.exId,u:it.u,du:it.du,rest:it.rest??t.items.find(x=>x.exId===it.exId)?.rest??null,ss:it.ss||null,sets:it.sets.map(s=>({t:s.t,w:s.w,r:s.r,d:s.d,s:s.s,rt:s.rt??null}))}));save();popOv();render();toast('Template updated');};
 
 /* ---------- rest timer ---------- */
-function restFor(it,s){const e=exOf(it.exId);if(s&&s.rt!=null)return s.rt;if(s&&s.t==='w')return Math.min(S.settings.restW,it.rest??e.rest??S.settings.restW);if(it.rest!=null)return it.rest;if(e.rest!=null)return e.rest;if(e.type==='c')return 0;return isCompound(e)?S.settings.restC:S.settings.restA;}
+function restFor(it,s){if(s){const i=it.sets.indexOf(s);if(i>=0&&it.sets[i+1]&&it.sets[i+1].t==='d')return 0;}const e=exOf(it.exId);if(s&&s.rt!=null)return s.rt;if(s&&s.t==='w')return Math.min(S.settings.restW,it.rest??e.rest??S.settings.restW);if(it.rest!=null)return it.rest;if(e.rest!=null)return e.rest;if(e.type==='c')return 0;return isCompound(e)?S.settings.restC:S.settings.restA;}
 let restTO=null,AC=null;
 function audioUnlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}}
 function startRest(sec,label,setId){if(!ACT)return;ACT.rest={end:Date.now()+sec*1000,total:sec,label,set:setId||null};saveActive();clearTimeout(restTO);restTO=setTimeout(tick,sec*1000+30);tick();}
@@ -2023,6 +2030,7 @@ const CHANGES=[{v:'1.3',items:[
   'Optional: enter weight by tapping the plates on one side (Settings, Workout).',
   'Bar weights and plates can be changed right from the Workout tab.']},
   {v:'1.3.1',items:['Progress photos look the part: a clearer how-to and bolder date and measurement labels.','Save a progress photo to your phone, as is or with the date and measurements on it.']},
+  {v:'1.5',items:['33 new achievements: body weight lifts, overhead press, Rep king, Big session, Gravity training, Plus Ultra, Rock Lee, Leg day, Never skip, Comeback kid, New Year, Holiday grinder, Perfect month, distance, half marathon and marathon, and Time under the bar.','Drop sets now join the set above them: no rest timer in between, shown as one block.','Fixes: hitting a lift goal exactly (like a 225 lb bench) now unlocks the badge, and a set with 0 reps no longer counts as your heaviest lift.']},
   {v:'1.4.5',items:['One Punch Man achievements: do the hero workout (100 push-ups, 100 sit-ups, 100 squats, 10 km run) every day, 3 days in a row up to a full year.']},
   {v:'1.4.4',items:['New achievements: the 750, 1000 and 1500 lb clubs (best bench + squat + deadlift).','Solo Leveling: finish the daily quest in one day (100 push-ups, 100 sit-ups, 100 squats, 10 km run). Double it for Bonus reward boxes.']},
   {v:'1.4.3',items:['Tap the set number and you will see a small i next to Warm up, Drop set and Failure. Tap it to learn what each one is for.','Android: the rest timer ding and music dip now also work with the screen off.']},
@@ -2095,14 +2103,14 @@ function streakCard(){const w=weekStreak(),rs=rotStreak(),best=Math.max(bestWeek
 
 /* ----- achievements: worked out from your history, unlocked dates kept in S.ach ----- */
 const TIERS=['bronze','silver','gold','diamond'];
-const lbOf=kg=>kg==null?0:kg*2.20462;
+const lbOf=kg=>kg==null?0:Math.round(kg/KG*100)/100;
 function achStats(){if(achStats.v===dataVer)return achStats.s;const R=records();const ws=S.workouts;
   const lift=id=>lbOf(R.ex[id]&&R.ex[id].mw);let vol=0;for(const w of ws)vol+=wVolume(w,'lb');
   const hr=w=>new Date(w.start).getHours();const rp=runPts();const mile=rp.length?Math.min(...rp.map(p=>p.y))*(S.settings.dunit==='km'?1.609:1):null;
   const s={n:ws.length,wk:Math.max(bestWeekStreak(),weekStreak()),rot:(rotStreak()||{}).n||0,prs:Object.values(R.wpr).reduce((a,b)=>a+b.length,0),vol,
     bench:lift('x-bench-press-barbell'),squat:lift('x-squat-barbell'),dl:lift('x-deadlift-barbell'),mile,photos:(S.photos||[]).length,feel:ws.filter(w=>w.feel).length,
     early:ws.filter(w=>hr(w)<7).length,late:ws.filter(w=>hr(w)>=21).length,meas:Object.values(S.measures||{}).reduce((a,b)=>a+(b||[]).length,0),
-    ex:Object.keys(R.ex).length,great:ws.filter(w=>w.feel===5).length,solo:soloDays(),opm:soloDays.run};
+    ex:Object.keys(R.ex).length,great:ws.filter(w=>w.feel===5).length,solo:soloDays(),opm:soloDays.run,...moreStats(R)};
   s.club=s.bench&&s.squat&&s.dl?s.bench+s.squat+s.dl:0;
   achStats.v=dataVer;achStats.s=s;return s;}
 /* Solo Leveling daily quest: 100 push-ups, 100 sit-ups, 100 squats and a 10 km run in one day.
@@ -2113,10 +2121,31 @@ function soloDays(){const day={};
       for(const s of it.sets){if(!s.done&&w.end)continue;if(s.t==='w')continue;
         if(e.type==='c'){if(/run|jog/.test(n))d.km+=(toM(s.d,it.du||dunitOf(e))||0)/1000;continue;}
         const r=s.r||0;if(/push.?up/.test(n))d.pu+=r;else if(/sit.?up/.test(n))d.su+=r;else if(/squat/.test(n))d.sq+=r;}}}
-  let best=0,run=0,prev=0;soloDays.run=0;
+  let best=0,run=0,prev=0;soloDays.run=0;soloDays.pu=Math.max(0,...Object.values(day).map(d=>d.pu));
   for(const k of Object.keys(day).sort((a,b)=>new Date(a)-new Date(b))){const d=day[k];const lv=Math.min(d.pu/100,d.su/100,d.sq/100,d.km/10);best=Math.max(best,lv);
     if(lv>=1){const t=new Date(k).getTime();run=prev&&Math.round((t-prev)/864e5)===1?run+1:1;prev=t;soloDays.run=Math.max(soloDays.run,run);}}
   return Math.floor(best*100)/100;}
+/* 1.5 achievements: everything worked out from workouts already logged. */
+function bodyLb(){const b=mLatest('weight');return b&&b.v?conv(b.v,b.u||S.settings.unit,'lb'):0;}
+function moreStats(R){const ws=wAsc(),bw=bodyLb(),lb=id=>lbOf(R.ex[id]&&R.ex[id].mw),ratio=v=>bw&&v?Math.floor(v/bw*100)/100:0;
+  let reps=0,big=0,grav=0,plus=0,legs=0,ms=0,miles=0,long=0,comeback=0,ny=0,hol=0,prev=0;const wk={},days={};
+  const thanks=y=>{const d=new Date(y,10,1);return 1+((11-d.getDay())%7)+21;};
+  for(const w of ws){const v=wVolume(w,'lb');big=Math.max(big,v);if(bw)grav=Math.max(grav,v/bw);plus=Math.max(plus,(R.wpr[w.id]||[]).length);
+    if(w.end&&w.end>w.start)ms+=Math.min(w.end-w.start,6*36e5);
+    const d=new Date(w.start),dk=d.toDateString();days[dk]=1;(wk[sow(w.start)]=wk[sow(w.start)]||new Set()).add(dk);
+    if(d.getMonth()===0&&d.getDate()===1)ny++;if((d.getMonth()===11&&d.getDate()===25)||(d.getMonth()===10&&d.getDate()===thanks(d.getFullYear())))hol++;
+    if(prev&&sod(w.start)-sod(prev)>=14*864e5)comeback++;prev=w.start;
+    let leg=0,n=0;for(const it of w.items){const e=exOf(it.exId);if(!e)continue;const sets=doneSets(it);if(!sets.length)continue;n++;if(e.part==='Legs')leg++;
+      if(e.type==='w'||e.type==='bw')for(const x of sets)reps+=x.r||0;
+      if(e.type==='c'&&/run|jog/i.test(e.name)){let m=0;for(const x of sets)m+=(toM(x.d,it.du||dunitOf(e))||0)/1609.34;miles+=m;long=Math.max(long,m);}}
+    if(n&&leg*2>=n)legs++;}
+  const allWeek=Math.max(0,...Object.values(wk).map(x=>x.size));
+  let perfect=0;const mon={};for(const k in wk){const d=new Date(+k);const mk=d.getFullYear()*12+d.getMonth();(mon[mk]=mon[mk]||[]).push(wk[k].size);}
+  const now=new Date(),cur=now.getFullYear()*12+now.getMonth();
+  for(const mk in mon){if(+mk>=cur)continue;const y=Math.floor(mk/12),m=mk%12;let need=0;const d=new Date(y,m,1);d.setDate(d.getDate()+((7-d.getDay())%7));
+    for(;d.getMonth()===m;d.setDate(d.getDate()+7))need++;const good=mon[mk].filter(x=>x>=3).length;if(need&&good>=need)perfect++;}
+  return {bwBench:ratio(lb('x-bench-press-barbell')),bwSquat:ratio(lb('x-squat-barbell')),bwDl:ratio(lb('x-deadlift-barbell')),ohp:lb('x-overhead-press-barbell'),
+    reps,big,grav:Math.floor(grav*10)/10,plus,rock:soloDays.pu||0,legs,allWeek,comeback,ny,hol,perfect,miles:Math.floor(miles*10)/10,long:Math.floor(long*100)/100,hours:Math.floor(ms/36e5)};}
 const fK=n=>n>=1e6?fN(n/1e6,1)+'M':n>=1e3?fN(n/1e3,0)+'k':fN(n,0);
 /* [group, icon, name maker, stat, thresholds, unit, names per level, lower-is-better] */
 const ACH_GROUPS=[
@@ -2131,6 +2160,24 @@ const ACH_GROUPS=[
   ['Lift total','trophy','club',[750,1000,1500],v=>`Bench + squat + deadlift total of ${v} lb`,['750 lb club','1000 lb club','1500 lb club']],
   ['Solo Leveling','fire','solo',[1,2],v=>v===1?'Daily quest in one day: 100 push-ups, 100 sit-ups, 100 squats and a 10 km run':'Double the daily quest in one day: 200 push-ups, 200 sit-ups, 200 squats and a 20 km run',['Solo Leveling','Bonus reward boxes']],
   ['One Punch Man','fire','opm',[3,7,30,100,365],v=>`The hero workout ${v} days in a row: 100 push-ups, 100 sit-ups, 100 squats and a 10 km run every day`,['Hero for fun','C-Class hero','B-Class hero','A-Class hero','S-Class hero']],
+  ['Bodyweight bench','dumb','bwBench',[1],v=>'Bench press your body weight (uses your latest weigh-in)',['Bodyweight bench'],0,['gold']],
+  ['Bodyweight squat','dumb','bwSquat',[1.5],v=>'Squat 1.5 times your body weight',['Squat 1.5x bodyweight'],0,['gold']],
+  ['Bodyweight deadlift','dumb','bwDl',[2],v=>'Deadlift 2 times your body weight',['Double bodyweight pull'],0,['gold']],
+  ['Overhead press','dumb','ohp',[95,135,185],v=>`Overhead press ${v} lb`,['Press 95','One plate press','Press 185']],
+  ['Rep king','dumb','reps',[1000,10000,50000],v=>`${fK(v)} total reps`,['Rep starter','Rep machine','Rep king']],
+  ['Big session','weight','big',[20000,30000,40000],v=>`${fK(v)} lb in one workout`,['Big session','Huge session','Monster session']],
+  ['Gravity training','fire','grav',[10],v=>'Lift 10 times your body weight in total volume in one workout',['Gravity training'],0,['gold']],
+  ['Plus Ultra','trophy','plus',[3],v=>'Set 3 or more PRs in one workout',['Plus Ultra'],0,['gold']],
+  ['Rock Lee','fire','rock',[500],v=>'500 push-ups in one day',['Youthful spirit'],0,['diamond']],
+  ['Leg day','dumb','legs',[25,50,100],v=>`Survive ${v} leg days`,['Leg day survivor','Never skip leg day','Tree trunks']],
+  ['Never skip','fire','allWeek',[7],v=>'Work out every day for a full week (Sunday to Saturday)',['Never skip'],0,['gold']],
+  ['Comeback kid','rot','comeback',[1],v=>'Work out again after a break of 2 weeks or more',['Comeback kid'],0,['silver']],
+  ['New Year','clock','ny',[1],v=>'Work out on January 1',['New Year, same me'],0,['silver']],
+  ['Holiday grinder','clock','hol',[1],v=>'Work out on Thanksgiving or Christmas',['Holiday grinder'],0,['silver']],
+  ['Perfect month','check','perfect',[1,3,12],v=>v===1?'3+ workouts every week of a month':`${v} perfect months`,['Perfect month','Perfect quarter','Perfect year']],
+  ['Distance','run','miles',[50,100,500],v=>`Run ${v} miles in total`,['Fifty miles','Hundred miles','Five hundred miles']],
+  ['Long run','run','long',[13.1,26.2],v=>v<20?'Run a half marathon (13.1 miles) in one go':'Run a marathon (26.2 miles) in one go',['Half marathon','Marathon'],0,['gold','diamond']],
+  ['Time under the bar','clock','hours',[10,50,100],v=>`${v} hours of training`,['Ten hours','Fifty hours','Hundred hours']],
   ['Mile','run','mile',[600,540,480,420],v=>`Mile under ${fmtDur(v)}`,['Sub 10','Sub 9','Sub 8','Sub 7'],1],
   ['Variety','note','ex',[10,25,50],v=>`${v} different exercises`,['Explorer','Well rounded','Jack of all lifts']],
   ['Early bird','clock','early',[1,10,50],v=>`${v} workouts before 7 AM`,['Rise and grind','Dawn patrol','Sunrise legend']],
@@ -2139,10 +2186,15 @@ const ACH_GROUPS=[
   ['Check-ins','check','feel',[5,25,100],v=>`Rate ${v} workouts`,['Self aware','In tune','Mind and muscle']],
   ['Feel great','fire','great',[5,25],v=>`${v} "Feel great, look great" workouts`,['Feeling it','Glowing']],
   ['Measurements','ruler','meas',[1,10,50],v=>`Log ${v} measurements`,['Measured','Tracking','Data driven']]];
+function achCur(a){const v=a.cur,k=a.k;
+  if(k==='vol'||k==='big')return fK(v)+' lb';if(k==='bwBench'||k==='bwSquat'||k==='bwDl')return bodyLb()?fN(v,2)+'x body weight':'no weigh-in yet (log one in Measure)';
+  if(k==='grav')return bodyLb()?fN(v,1)+'x body weight':'no weigh-in yet (log one in Measure)';if(k==='solo')return fN(v*100,0)+'% of the quest';
+  if(k==='miles'||k==='long')return fN(v,1)+' miles';if(k==='club'||k==='bench'||k==='squat'||k==='dl'||k==='ohp')return fN(v,0)+' lb';
+  if(k==='opm'||k==='allWeek')return fN(v,0)+' days';if(k==='hours')return fN(v,0)+' hours';return fN(v,0);}
 function achList(){const s=achStats();const out=[];
-  for(const [g,icn,k,th,desc,names,low] of ACH_GROUPS){const v=s[k];th.forEach((t,i)=>{const got=v!=null&&(low?v<=t:v>=t);
+  for(const [g,icn,k,th,desc,names,low,tiers] of ACH_GROUPS){const v=s[k];th.forEach((t,i)=>{const got=v!=null&&(low?v<=t+1e-6:v>=t-1e-6);
     const prog=v==null?0:low?(got?1:Math.max(0,Math.min(.95,(th[0]*1.5-v)/(th[0]*1.5-t)))):Math.min(1,v/t);
-    out.push({id:k+':'+t,g,icon:icn,name:names[i],desc:desc(t),tier:TIERS[Math.min(3,Math.floor(i*4/th.length))],got,prog,cur:v,k});});}
+    out.push({id:k+':'+t,g,icon:icn,name:names[i],desc:desc(t),tier:tiers?tiers[i]:TIERS[Math.min(3,Math.floor(i*4/th.length))],got,prog,cur:v,k});});}
   return out;}
 function achCheck(){const A=achList();S.ach=S.ach||null;const first=!S.ach;const ach=S.ach||{};const fresh=[];
   for(const a of A)if(a.got&&!ach[a.id]){ach[a.id]=Date.now();if(!first)fresh.push(a);}
@@ -2160,7 +2212,7 @@ A.achOpen=()=>{achCheck();const A=achList();const groups=[...new Set(A.map(a=>a.
   const r=page('Achievements',body,{cls:'achpg'});
   r.el.addEventListener('click',e=>{const b=e.target.closest('[data-ach]');if(!b)return;const a=A.find(x=>x.id===b.dataset.ach);if(!a)return;
     sheet(a.name,`<div style="text-align:center"><span class="bdg big ${a.got?'got':''} ${a.tier}">${badgeSVG(a,120)}<i>${ic(a.icon)}</i></span><div class="ach-tier ${a.tier}">${a.tier}</div><p style="margin:8px 0 4px;font-weight:700">${esc(a.desc)}</p>
-      <div class="muted sm">${a.got?`Unlocked ${esc(fMed(S.ach[a.id]))}`:a.cur!=null&&a.k!=='mile'?`You're at ${a.k==='vol'?fK(a.cur)+' lb':fN(a.cur,0)}. Keep going.`:'Keep going.'}</div></div>`);
+      <div class="muted sm">${a.got?`Unlocked ${esc(fMed(S.ach[a.id]))}`:a.cur!=null&&a.k!=='mile'?`You're at ${achCur(a)}. Keep going.`:'Keep going.'}</div></div>`);
     if(a.got)confetti();});};
 
 /* ----- gentle backup reminder: Workout tab card after 2 weeks without a backup (Later hides it for a week); Profile always shows it while due ----- */
@@ -2193,7 +2245,7 @@ const GUIDE=[
     'Beat a record (heaviest weight, best set, most reps, volume, longest or fastest) and a celebration pops up. A ding plays when you check off a set and when rest ends.',
     'Uncheck a set by mistake and its rest timer is cancelled too. Reopening the workout jumps to your last completed set.',
     'Tap the check to finish a set. The rest timer starts and counts down under that set. Tap a timer to change it, swipe it left to delete it.',
-    'Tap the set number to make it a warm-up (W), drop set (D) or failure set (F). Tap the small i next to each to see what it is for. Swipe a set left to delete it.',
+    'Tap the set number to make it a warm-up (W), drop set (D) or failure set (F). Tap the small i next to each to see what it is for. A drop set joins the set above it with no rest timer in between. Swipe a set left to delete it.',
     'The three dots on an exercise: notes, sticky note (shows every time), warm-up sets, rest timers, replace, superset, plate calculator, lb or kg, reorder, remove.',
     'Tap an exercise header to open its history. Hold it to drag. Replace exercise shows suggested swaps first, handy when equipment is taken.',
     'With Enter weight by plates on (Settings, Workout), tap the weight box on barbell and plate-loaded exercises and tap the plates on one side. The total includes the bar.',
