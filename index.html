@@ -501,7 +501,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text;-webkit-touch-ca
 </head>
 <body>
 <div id="app"><main id="main"></main><button id="mini" data-a="edOpen" hidden></button><nav id="nav"></nav></div>
-<script>const APP_VERSION='1.5.2';
+<script>const APP_VERSION='1.5.3';
 'use strict';
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -968,7 +968,7 @@ function rotation(){const st=S.settings,mode=st.rotMode||'order',now=Date.now(),
   return {mode,ids,ni,li,last,next:tplById(ids[ni]),title:'In order',skip:true,line:last?`Last: ${last.name}, ${ago(last.start)}`:'Start of rotation',
     chips:ids.map((id,i)=>({l:tplById(id).name,on:i===ni,last:i===li,id}))};
 }
-function tplSummary(t){return t.items.map(it=>`${it.sets.filter(s=>s.t!=='w').length||it.sets.length} × ${exOf(it.exId).name}`).join(', ')||'No exercises yet';}
+function tplSummary(t){return t.items.map(it=>`${it.sets.filter(s=>s.t!=='w'&&s.t!=='d').length||it.sets.length} × ${exOf(it.exId).name}`).join(', ')||'No exercises yet';}
 function rotCard(r){return `<div class="next"><div class="row" style="align-items:flex-start"><div class="grow"><div class="lbl">Next up · ${esc(r.title)}</div><h3>${esc(r.next.name)}</h3><div class="muted sm">${esc(r.line)}</div>${streakLine()?`<div class="streak">${ic('fire')}<span>${esc(streakLine())}</span></div>`:''}</div><button class="ib" data-a="rotEdit" aria-label="Edit rotation">${ic('edit')}</button></div>
   <div class="rot">${r.chips.map(c=>r.mode==='order'?`<button class="${c.on?'on':''} ${c.last?'last':''}" data-a="rotNext" data-id="${c.id}">${esc(c.l)}</button>`:`<span class="${c.on?'on':''} ${c.last?'last':''}">${esc(c.l)}</span>`).join('')}</div>
   <div class="row"><button class="btn pri grow" data-a="startTpl" data-id="${r.next.id}">Start ${esc(shortTpl(r.next.name))}</button>${r.skip?`<button class="btn" data-a="rotSkip">Skip</button>`:''}</div>
@@ -1020,7 +1020,7 @@ function rotEditor(){tipSoon('rotation');const st=S.settings;let mode=st.rotMode
     if(t.dataset.wd!=null){week[t.dataset.wd]=t.value||null;}
     if(t.id==='rcs'){const v=parseLocal(t.value);if(v)cstart=sod(v);}});}
 A.tplView=el=>{const t=tplById(el.dataset.id);if(!t)return;const l=lastDoneTpl(t);
-  const body=`<div class="muted sm" style="margin-bottom:10px">${l?'Last done '+esc(ago(l.start)):'Not done yet'}</div>${t.notes?`<div class="note" style="margin-bottom:12px">${esc(t.notes)}</div>`:''}<div class="list">${t.items.map(it=>{const e=exOf(it.exId);return `<div class="li"><span class="t"><b>${it.sets.filter(s=>s.t!=='w').length||it.sets.length} × ${esc(e.name)}</b><small>${esc(e.part)} · ${esc(EQ[e.eq]||'')}</small></span></div>`;}).join('')||'<div class="li dim">No exercises</div>'}</div>`;
+  const body=`<div class="muted sm" style="margin-bottom:10px">${l?'Last done '+esc(ago(l.start)):'Not done yet'}</div>${t.notes?`<div class="note" style="margin-bottom:12px">${esc(t.notes)}</div>`:''}<div class="list">${t.items.map(it=>{const e=exOf(it.exId);return `<div class="li"><span class="t"><b>${it.sets.filter(s=>s.t!=='w'&&s.t!=='d').length||it.sets.length} × ${esc(e.name)}</b><small>${esc(e.part)} · ${esc(EQ[e.eq]||'')}</small></span></div>`;}).join('')||'<div class="li dim">No exercises</div>'}</div>`;
   sheet(t.name,body,`<button class="btn" data-a="tplEditFromView" data-id="${t.id}">Edit</button><button class="btn pri" data-a="startTpl" data-id="${t.id}">Start workout</button>`);};
 A.tplEditFromView=el=>{popOv();openEditor('template',clone(tplById(el.dataset.id)));};
 A.tplMenu=(el,e)=>{e.stopPropagation();const t=tplById(el.dataset.id);if(!t)return;const inRot=S.settings.rot.includes(t.id);
@@ -1033,7 +1033,7 @@ A.newTpl=()=>openEditor('template',{id:uid(),name:'',notes:'',items:[],created:D
 let histN=40;
 function wCard(w){const prs=(records().wpr[w.id]||[]).length;
   return `<button class="wc" data-a="wView" data-id="${w.id}">${w.feel?`<span class="wc-f">${faceSVG(w.feel,24)}</span>`:''}<h3>${esc(w.name)}</h3><div class="dt">${esc(fLong(w.start))}</div>
-   <div class="st"><span class="h">Sets</span><span class="h">Best set</span>${w.items.map(it=>`<span class="e">${it.sets.filter(s=>s.t!=='w').length||it.sets.length} × ${esc(exOf(it.exId).name)}</span><span class="b">${esc(itemBest(it))}</span>`).join('')}</div>
+   <div class="st"><span class="h">Sets</span><span class="h">Best set</span>${w.items.map(it=>`<span class="e">${it.sets.filter(s=>s.t!=='w'&&s.t!=='d').length||it.sets.length} × ${esc(exOf(it.exId).name)}</span><span class="b">${esc(itemBest(it))}</span>`).join('')}</div>
    <div class="wst"><span>${ic('clock')}${esc(fDurShort(wDur(w)))}</span><span>${ic('weight')}${fN(wVolume(w),0)} ${S.settings.unit}</span><span class="${prs?'pr':''}">${ic('trophy')}${plural(prs,'PR')}</span></div></button>`;}
 function tHistory(){
   const ws=wDesc();let h=`<div class="th"><h1>History</h1><button class="ib" data-a="calendar" aria-label="Calendar">${ic('cal')}</button></div>`;
@@ -1183,22 +1183,24 @@ function edHTML(){const m=ED.mode,o=ED.o;
 }
 const fit=id=>ED.o.items.find(i=>i.id===id);
 const fset=(it,id)=>it.sets.find(s=>s.id===id);
-function ordOf(it,s){const warm=s.t==='w';let n=0;for(const x of it.sets){if((x.t==='w')===warm){if(x===s)return n;n++;}}return n;}
-function setLabel(it,s){if(s.t==='w')return 'W';if(s.t==='d')return 'D';if(s.t==='f')return 'F';return String(it.sets.filter(x=>x.t!=='w').indexOf(s)+1);}
+/* set kinds: warm-ups and drop sets sit outside the numbered sets (a drop set is part of the set above it) */
+const skind=x=>x.t==='w'?'w':x.t==='d'?'d':'n';
+function ordOf(it,s){const k=skind(s);let n=0;for(const x of it.sets){if(skind(x)===k){if(x===s)return n;n++;}}return n;}
+function setLabel(it,s){if(s.t==='w')return 'W';if(s.t==='d')return 'D';if(s.t==='f')return 'F';return String(it.sets.filter(x=>skind(x)==='n').indexOf(s)+1);}
 /* hint = previous performance (same set order) else template target else row above */
 function hintFor(it,s,prev){const e=exOf(it.exId);const b=baseHint(it,s,prev);const fs=FIELDS[e.type];
-  const kind=x=>x.t==='w'?'w':'n';const i=it.sets.indexOf(s);let x=null;
+  const kind=skind;const i=it.sets.indexOf(s);let x=null;
   for(let j=i-1;j>=0;j--){const y=it.sets[j];if(kind(y)!==kind(s))continue;if(fs.some(f=>y[f]!=null)){x=y;break;}}
   if(!b)return x?{...{w:null,r:null,d:null,s:null},...Object.fromEntries(fs.map(f=>[f,x[f]??null]))}:rowAbove(it,s);
   if(!x)return b;const bx=baseHint(it,x,prev)||{};const out={...b};
   for(const f of fs)if(x[f]!=null&&(b[f]==null||x[f]!==bx[f]))out[f]=x[f];return out;}
 function rowAbove(it,s){const e=exOf(it.exId);const out={w:null,r:null,d:null,s:null};const i=it.sets.indexOf(s);for(let j=i-1;j>=0;j--){const x=it.sets[j];if(x.t!==s.t&&!(s.t!=='w'&&x.t!=='w'))continue;const src=FIELDS[e.type].some(f=>x[f]!=null)?x:x.h;if(src&&FIELDS[e.type].some(f=>src[f]!=null))return {w:src.w??null,r:src.r??null,d:src.d??null,s:src.s??null};}return out;}
 function baseHint(it,s,prev){const out={w:null,r:null,d:null,s:null};
-  if(prev){const warm=s.t==='w';const ps=prev.sets.filter(x=>(x.t==='w')===warm);const p=ps[ordOf(it,s)];
+  if(prev){const ps=prev.sets.filter(x=>skind(x)===skind(s));const p=ps[ordOf(it,s)];
     if(p){out.w=p.w!=null?rd(conv(p.w,prev.u||it.u,it.u),2):null;out.r=p.r;out.d=p.d!=null?rd(fromM(toM(p.d,prev.du||it.du),it.du),3):null;out.s=p.s;return out;}}
   if(s.h&&Object.values(s.h).some(v=>v!=null))return {...out,...s.h};
   return null;}
-function prevStr(e,it,prev,s){if(!prev)return '';const warm=s.t==='w';const p=prev.sets.filter(x=>(x.t==='w')===warm)[ordOf(it,s)];if(!p)return '';
+function prevStr(e,it,prev,s){if(!prev)return '';const p=prev.sets.filter(x=>skind(x)===skind(s))[ordOf(it,s)];if(!p)return '';
   const w=p.w!=null?fN(conv(p.w,prev.u||it.u,it.u),2):null;
   if(e.type==='w')return `${w??0} × ${p.r??0}`;if(e.type==='bw')return (p.w?`+${w} × `:'')+`${p.r??0}`;if(e.type==='t')return fmtDur(p.s);
   return [p.d!=null?fN(fromM(toM(p.d,prev.du||it.du),it.du),2):'',p.s?fmtDur(p.s):''].filter(Boolean).join(' · ');}
@@ -1254,7 +1256,7 @@ A.setDone=el=>{const it=fit(el.dataset.it);const s=fset(it,el.dataset.set);const
 A.usePrev=el=>{const it=fit(el.dataset.it);const s=fset(it,el.dataset.set);const h=hintFor(it,s,prevItem(it.exId,ED.o.id));const e=exOf(it.exId);for(const f of FIELDS[e.type])if(h[f]!=null)s[f]=h[f];touch();renderItem(it.id);};
 A.addSet=el=>{const it=fit(el.dataset.it);const last=it.sets[it.sets.length-1];it.sets.push({id:uid(),t:last&&last.t!=='w'&&last.t!=='d'?last.t:'n',w:null,r:null,d:null,s:null,rt:null,done:false,h:null});if(ED.mode==='edit')it.sets[it.sets.length-1].done=true;touch();renderItem(it.id);};
 const SET_INFO={w:'Light sets to get blood flowing and practise the movement before your real sets. They do not count toward your set count, volume or records, and get the shorter warm-up rest timer.',
-  d:'Right after a set, drop the weight (about 20 to 30 percent) and keep going with no rest to squeeze out extra reps. Great for building muscle at the end of an exercise. Counts as a working set.',
+  d:'Right after a set, drop the weight (about 20 to 30 percent) and keep going with no rest to squeeze out extra reps. Great for building muscle at the end of an exercise. It is part of the set above it, so it does not take a set number, but its weight and reps still count toward your volume.',
   f:'A set taken until you cannot do another clean rep. Mark it so you can see which sets were all out, and use it sparingly, often just the last set. Counts as a working set.'};
 A.setType=async el=>{const it=fit(el.dataset.it);const s=fset(it,el.dataset.set);const hasT=ED.mode!=='edit';const rs=restFor(it,s);
   const items=[{k:'W',cls:'w',l:'Warm up',v:'w',on:s.t==='w',info:SET_INFO.w},{k:'D',cls:'d',l:'Drop set',v:'d',on:s.t==='d',info:SET_INFO.d},{k:'F',cls:'f',l:'Failure',v:'f',on:s.t==='f',info:SET_INFO.f}];
@@ -1594,7 +1596,7 @@ function openEx(id){tipSoon('exercise');let tab='hist',m=null,rg='1y';
     else if(t.dataset.pin){S.settings.pins=[...pinsList(),{ex:id,m}];save();toast('Pinned to Profile');}});
 }
 A.exEdit=async el=>{const e=S.ex[el.dataset.id];if(!e)return;await editEx(e);};
-function setsHTML(e,it){let n=0;return `<div class="hs">${it.sets.map(s=>{const lab=s.t==='w'?'W':s.t==='d'?'D':s.t==='f'?'F':String(++n);if(s.t==='d'||s.t==='f')n++;
+function setsHTML(e,it){let n=0;return `<div class="hs">${it.sets.map(s=>{const lab=s.t==='w'?'W':s.t==='d'?'D':s.t==='f'?'F':String(++n);if(s.t==='f')n++;
   let v,x='';const u=it.u||unitOf(e);
   if(e.type==='w'){v=`${fN(s.w||0,2)} ${u} × ${s.r||0}`;if(s.t!=='w'&&s.w&&s.r)x=fN(e1(s.w,s.r),1)+' 1RM';}
   else if(e.type==='bw')v=(s.w?`+${fN(s.w,2)} ${u} × `:'')+`${s.r||0} reps`;else if(e.type==='t')v=fmtDur(s.s);
@@ -2035,6 +2037,7 @@ const CHANGES=[{v:'1.3',items:[
   'Optional: enter weight by tapping the plates on one side (Settings, Workout).',
   'Bar weights and plates can be changed right from the Workout tab.']},
   {v:'1.3.1',items:['Progress photos look the part: a clearer how-to and bolder date and measurement labels.','Save a progress photo to your phone, as is or with the date and measurements on it.']},
+  {v:'1.5.3',items:['Drop sets no longer take a set number: set 1, its drop set, then set 2. Workout summaries count them like warm-ups, and their weight still adds to your volume.']},
   {v:'1.5.2',items:['Import CSV now also reads Hevy exports (workouts, warm-up, drop and failure sets, cardio distance and time).','Importing skips any workout that starts within 15 minutes of one you already have, so the same session from two apps is not doubled.']},
   {v:'1.5.1',items:['Rep king and Big session goals raised (up to 500k reps and 75k lb in one workout), with more levels.','Leg day now goes up to 500 leg days: Quad god, Wheels, A year of leg days and Leg legend.']},
   {v:'1.5',items:['33 new achievements: body weight lifts, overhead press, Rep king, Big session, Gravity training, Plus Ultra, Rock Lee, Leg day, Never skip, Comeback kid, New Year, Holiday grinder, Perfect month, distance, half marathon and marathon, and Time under the bar.','Drop sets now join the set above them: no rest timer in between, shown as one block.','Fixes: hitting a lift goal exactly (like a 225 lb bench) now unlocks the badge, and a set with 0 reps no longer counts as your heaviest lift.']},
